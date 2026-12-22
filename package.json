@@ -1,0 +1,36 @@
+{
+  "name": "galla-landing",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Landing page for Galla, an AI assistant for kirana shops (Bharat AI Launchpad 2027).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@fontsource-variable/roboto": "^5.3.1",
+    "@fontsource/anek-devanagari": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "lucide-react": "^1.95.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
