@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { BRIEFING, DECISIONS, YESTERDAY } from "@/content/copy";
 import { startLink } from "@/lib/cta";
 import { SOURCES, SOURCE_ORDER, cn } from "@/lib/sources";
@@ -34,9 +34,9 @@ export function Hero() {
               Start on WhatsApp
               <ArrowRight size={19} strokeWidth={2.2} aria-hidden="true" />
             </a>
-            <a className="link-ink" href="#morning">
-              See one morning
-              <ArrowDown size={17} strokeWidth={2} aria-hidden="true" />
+            <a className="btn-ink" href="#khate">
+              <BookOpen size={18} strokeWidth={2} aria-hidden="true" />
+              Try the four khate
             </a>
           </div>
         </div>
@@ -176,6 +176,16 @@ function Yesterday() {
           })}
         </tbody>
       </table>
+      <p className="carried">
+        <span className="carried-label">
+          <span lang="hi">कल</span> total
+        </span>
+        <span className="carried-figs hand">
+          <span>UPI ₹18,420</span>
+          <span>Cash ₹9,600</span>
+          <span>Udhaar ₹340</span>
+        </span>
+      </p>
     </div>
   );
 }
@@ -235,10 +245,15 @@ function BriefingPhone() {
     return () => timers.forEach((id) => window.clearTimeout(id));
   }, [play, reduced]);
 
+  // Follow the messages in; once all are in, settle where the totals and the first decision both show.
   useEffect(() => {
     const body = bodyRef.current;
     if (!body || count === 0) return;
-    body.scrollTo({ top: body.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+    const done = count >= BRIEFING.length;
+    const anchor = body.querySelector<HTMLElement>("[data-feeds]");
+    const top = done && anchor ? anchor.offsetTop - 132 : body.scrollHeight;
+    const t = window.setTimeout(() => body.scrollTo({ top, behavior: reduced ? "auto" : "smooth" }), done && !reduced ? 450 : 0);
+    return () => window.clearTimeout(t);
   }, [count, reduced]);
 
   useEffect(() => {
@@ -274,7 +289,7 @@ function BriefingPhone() {
           })}
         </AnimatePresence>
       </Phone>
-      <figcaption className="sample-note">Sample screen. The shop, names and amounts are made up.</figcaption>
+      <figcaption className="sample-note">Sample screen. Tap an underlined number to see where it came from.</figcaption>
     </figure>
   );
 }

@@ -1,4 +1,5 @@
-import { forwardRef, type CSSProperties, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   BatteryFull,
@@ -14,14 +15,19 @@ import {
   Smile,
   Video,
   Wifi,
+  X,
 } from "lucide-react";
-import type { Msg } from "@/content/copy";
+import { PROVENANCE, type Msg } from "@/content/copy";
 import { cn } from "@/lib/sources";
 
 type PhoneProps = { time: string; children: ReactNode; className?: string; style?: CSSProperties };
 
+/** Opens the "where this number came from" sheet of the phone it sits in. */
+const ProvCtx = createContext<((id: string) => void) | null>(null);
+
 /** The one object lying on the page: an Android phone showing Galla's WhatsApp chat. */
 export const Phone = forwardRef<HTMLDivElement, PhoneProps>(function Phone({ time, children, className, style }, ref) {
+  const [prov, setProv] = useState<string | null>(null);
   return (
     <div className={cn("phone", className)} style={style}>
       <div className="screen">
@@ -34,9 +40,11 @@ export const Phone = forwardRef<HTMLDivElement, PhoneProps>(function Phone({ tim
           </span>
         </div>
         <ChatHeader />
-        <div className="chatbody" ref={ref}>
-          {children}
-        </div>
+        <ProvCtx.Provider value={setProv}>
+          <div className="chatbody" ref={ref}>
+            {children}
+          </div>
+        </ProvCtx.Provider>
         <div className="composer" aria-hidden="true">
           <span className="composer-pill">
             <Smile size={20} strokeWidth={1.8} />
@@ -48,10 +56,88 @@ export const Phone = forwardRef<HTMLDivElement, PhoneProps>(function Phone({ tim
             <Mic size={19} strokeWidth={2} />
           </span>
         </div>
+        <AnimatePresence>{prov && <ProvSheet key={prov} id={prov} onClose={() => setProv(null)} />}</AnimatePresence>
       </div>
     </div>
   );
 });
+
+function ProvSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  const p = PROVENANCE[id];
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [onClose]);
+  if (!p) return null;
+  return (
+    <motion.div
+      className="prov-sheet"
+      role="dialog"
+      aria-label={`Where ${p.title} came from`}
+      initial={{ y: "100%" }}
+      animate={{ y: 0 }}
+      exit={{ y: "100%" }}
+      transition={{ type: "spring", stiffness: 420, damping: 38 }}
+    >
+      <div className="prov-top">
+        <b className="prov-title">Where “{p.title}” came from</b>
+        <button ref={closeRef} type="button" className="prov-close" onClick={onClose} aria-label="Close">
+          <X size={18} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      </div>
+      <dl className="prov-rows">
+        {p.rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="prov-rule">{p.rule}</p>
+    </motion.div>
+  );
+}
+
+/** Message text with [[label|id]] marks: each mark is a number that can show its record. */
+function RichText({ text }: { text: string }) {
+  const open = useContext(ProvCtx);
+  const parts: ReactNode[] = [];
+  const re = /\[\[(.+?)\|(.+?)\]\]/g;
+  let at = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > at) parts.push(text.slice(at, m.index));
+    const [, label, id] = m;
+    parts.push(
+      open ? (
+        <button key={m.index} type="button" className="prov" aria-haspopup="dialog" onClick={() => open(id)}>
+          {label}
+        </button>
+      ) : (
+        label
+      ),
+    );
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) parts.push(text.slice(at));
+  return <>{parts}</>;
+}
+
+function ProvValue({ value, id }: { value: string; id?: string }) {
+  const open = useContext(ProvCtx);
+  if (!id || !open) return <span>{value}</span>;
+  return (
+    <button type="button" className="prov" aria-haspopup="dialog" onClick={() => open(id)}>
+      {value}
+    </button>
+  );
+}
 
 export function ChatHeader() {
   return (
@@ -120,13 +206,17 @@ export function ChatItem({ msg }: { msg: Msg }) {
       <div className={cn("bubble", side)}>
         {msg.quote && <span className="quote">{msg.quote}</span>}
         {msg.head && <b className="bubble-head">{msg.head}</b>}
-        {msg.text && <span className="bubble-text">{msg.text}</span>}
+        {msg.text && (
+          <span className="bubble-text">
+            <RichText text={msg.text} />
+          </span>
+        )}
         {msg.lines && (
           <span className="bubble-lines">
-            {msg.lines.map(([k, v]) => (
+            {msg.lines.map(([k, v, id]) => (
               <span key={k}>
                 <span>{k}</span>
-                <span>{v}</span>
+                <ProvValue value={v} id={id} />
               </span>
             ))}
             {msg.total && (
@@ -155,11 +245,11 @@ export function ChatItem({ msg }: { msg: Msg }) {
 }
 
 /** The photographed bill inside a chat bubble, drawn rather than pictured. */
-function BillPhoto() {
+export function BillPhoto() {
   const lines: [string, string, string][] = [
     ["LFBY TOT 125", "12", "540.00"],
     ["SURF EXL 1KG", "6", "810.00"],
-    ["MAGGI 70G", "96", "1,296.00"],
+    ["RED LABEL 250", "12", "1,296.00"],
     ["RIN BAR 250", "20", "380.00"],
     ["+ 10 more lines", "", "1,794.00"],
   ];

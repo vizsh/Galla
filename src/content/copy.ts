@@ -4,7 +4,7 @@ import type { SourceId } from "@/lib/sources";
 
 export const NAV = [
   { href: "#how", label: "How it works" },
-  { href: "#morning", label: "One morning" },
+  { href: "#morning", label: "One day" },
   { href: "#khate", label: "Four khate" },
   { href: "#limits", label: "Limits" },
   { href: "#investors", label: "For investors" },
@@ -35,7 +35,7 @@ export const DECISIONS: Decision[] = [
   {
     id: "stock",
     title: "Make it 3 cartons of Maggi?",
-    detail: "Last week it ran out 2 days before the HUL visit.",
+    detail: "Last week it ran out 2 days before the salesman came.",
     feeds: ["bill", "wa"],
     tilt: 0.9,
   },
@@ -57,7 +57,8 @@ export type Msg =
       head?: string;
       text?: string;
       quote?: string;
-      lines?: [string, string][];
+      /** Label, value, and optionally the id of the record that explains the value. */
+      lines?: [string, string, string?][];
       total?: [string, string];
       note?: string;
       buttons?: string[];
@@ -74,9 +75,9 @@ export const BRIEFING: Msg[] = [
     head: "Suprabhat, Ramesh ji!",
     text: "Kal ka hisaab:",
     lines: [
-      ["UPI", "₹18,420"],
-      ["Cash", "₹9,600"],
-      ["Udhaar", "₹1,240"],
+      ["UPI", "₹18,420", "t-upi"],
+      ["Cash", "₹9,600", "t-cash"],
+      ["Udhaar", "₹340", "t-udhaar"],
     ],
     time: "8:00",
   },
@@ -86,7 +87,7 @@ export const BRIEFING: Msg[] = [
     from: "galla",
     decision: "regulars",
     head: "1/3 · Sharma ji (B-3)",
-    text: "13 din se nahi aaye. Aam taur pe har 4 din aate hain. Yaad dilaayein?",
+    text: "[[13 din|r-quiet]] se nahi aaye. Aam taur pe [[har 4 din|r-usual]] aate hain. Yaad dilaayein?",
     buttons: ["Haan, bhejo", "Baad mein"],
     time: "8:00",
   },
@@ -95,7 +96,7 @@ export const BRIEFING: Msg[] = [
     from: "galla",
     decision: "stock",
     head: "2/3 · Maggi",
-    text: "Pichhle hafte HUL visit se 2 din pehle khatam hui. Is Thursday 3 carton?",
+    text: "Pichhle hafte salesman ke aane se [[2 din pehle|s-early]] khatam hui. Is Thursday [[3 carton|s-qty]]?",
     buttons: ["Order mein daalo", "Nahi"],
     time: "8:00",
   },
@@ -104,20 +105,108 @@ export const BRIEFING: Msg[] = [
     from: "galla",
     decision: "raksha",
     head: "3/3 · Savdhaan",
-    text: "Kal 7:32 PM ₹4,800 naye number se aaya, aam se 30 guna. Koi cash wapas maange to mat dena.",
+    text: "Kal 7:32 PM [[₹4,800|k-amt]] [[naye number|k-new]] se aaya, aam se [[30 guna|k-ratio]]. Koi cash wapas maange to mat dena.",
     buttons: ["Dekh liya", "Proof bhejta hoon"],
     time: "8:00",
   },
 ];
 
+/** Where each number in the 8:00 message came from. Tap a marked number in the phone to open it. */
+export const PROVENANCE: Record<string, { title: string; rows: [string, string][]; rule: string }> = {
+  "r-quiet": {
+    title: "13 din",
+    rows: [
+      ["Last record from B-3", "13 days ago: a WhatsApp order, ₹395"],
+      ["Since then", "No UPI alert, order or khata entry"],
+    ],
+    rule: "Today minus the household's last record.",
+  },
+  "r-usual": {
+    title: "Har 4 din",
+    rows: [
+      ["Visits", "14 in the last 66 days"],
+      ["Gaps between them", "4 days, once 5"],
+    ],
+    rule: "The middle value of the gaps between visits.",
+  },
+  "s-early": {
+    title: "2 din pehle",
+    rows: [
+      ["Thursday's bill", "2 cartons of Maggi, 96 packs"],
+      ["Tuesday's closing note", "\u201cMaggi khatam\u201d"],
+    ],
+    rule: "Days between the closing note and the next visit.",
+  },
+  "s-qty": {
+    title: "3 carton",
+    rows: [
+      ["Forecast", "about 17.8 packs a day"],
+      ["Needed till the visit after", "17.8 × 11 days − 50 on the shelf ≈ 146 packs"],
+      ["In cartons of 48", "146 ÷ 48 → 3"],
+    ],
+    rule: "Forecast × days to the visit after next, with 2 spare days.",
+  },
+  "k-amt": {
+    title: "₹4,800",
+    rows: [
+      ["UPI alert", "Kal 7:32 PM, ₹4,800 received"],
+      ["From", "+91 98••• ••412"],
+    ],
+    rule: "Read from the bank's own alert on the shop phone, never a screenshot.",
+  },
+  "k-new": {
+    title: "Naya number",
+    rows: [["Earlier payments from it", "None in 6 months of alerts"]],
+    rule: "Checked against every payer the shop has seen.",
+  },
+  "k-ratio": {
+    title: "30 guna",
+    rows: [
+      ["Usual UPI payment", "₹160, the middle of the last 240"],
+      ["This one", "₹4,800 ÷ ₹160 = 30"],
+    ],
+    rule: "The amount divided by the shop's usual payment.",
+  },
+  "t-upi": {
+    title: "UPI ₹18,420",
+    rows: [
+      ["UPI alerts yesterday", "41 payments"],
+      ["Biggest", "₹4,800 at 7:32 PM, flagged"],
+    ],
+    rule: "The sum of yesterday's payment alerts.",
+  },
+  "t-cash": {
+    title: "Cash ₹9,600",
+    rows: [["Closing note, 9:30 PM", "\u201cGalle mein nau hazaar chhe sau\u201d"]],
+    rule: "Spoken at closing, read back before it was saved.",
+  },
+  "t-udhaar": {
+    title: "Udhaar ₹340",
+    rows: [
+      ["Khata entry, 9:15 PM", "Gupta ji (C-7), ₹340"],
+      ["Other udhaar yesterday", "None"],
+    ],
+    rule: "The sum of yesterday's khata entries.",
+  },
+};
+
 export type Beat = { when: string; day: "kal" | "aaj"; title: string; body: string; work: string; screen: Msg[] };
+
+/** The sample day, added up: what the owner did at each moment, and what Galla did with it. */
+export const DAY_SUM: [string, string][] = [
+  ["One photo of the bill", "14 lines read, totals matched, one question asked"],
+  ["Nothing", "Mehta ji's order read and packed: ₹137"],
+  ["30 seconds of voice", "Cash ₹9,600 noted, Amul Taaza out, Kissan jam asked for twice"],
+  ["Nothing", "Three decisions, ranked by rupees at stake"],
+  ["One tap", "Sharma ji's reminder written, sent only after the tap"],
+];
 
 export const MORNING: Beat[] = [
   {
     when: "11:05",
     day: "kal",
     title: "A photo of the bill is the stock entry",
-    body: "The helper sends the HUL bill to Galla. It reads all 14 lines, checks every total, and asks only about the line it isn't sure of.",
+    body: "The helper sends the HUL stockist's bill to Galla. It reads all 14 lines, checks every total, and asks only about the line it isn't sure of.",
     work: "One photo",
     screen: [
       { kind: "day", label: "Kal" },
@@ -271,31 +360,36 @@ export const MARKET: { value: number; suffix?: string; what: string; source: str
   },
 ];
 
-export const AI_METHODS: { job: string; method: string; check: string }[] = [
+export const AI_METHODS: { job: string; method: string; check: string; by: "model" | "code" }[] = [
   {
     job: "Reading bills, khata pages and orders",
     method: "A vision-language model turns the photo or message into structured fields",
     check: "Code checks quantity × rate, bill totals and GSTIN check digits; unsure lines become one question",
+    by: "model",
   },
   {
     job: "Voice notes",
     method: "Speech-to-text for Hindi, Marathi and Hinglish",
     check: "Galla reads the entry back before saving it",
+    by: "model",
   },
   {
     job: "Regulars",
     method: "BG/NBD with Gamma-Gamma: is this household still active, and what is it worth?",
     check: "A random 20% of flagged households is held out to measure win-backs",
+    by: "code",
   },
   {
     job: "Stock",
     method: "Croston / SBA for items bought in lumps and gaps",
     check: "Must beat \u201corder the same as last time\u201d",
+    by: "code",
   },
   {
     job: "Raksha",
     method: "Rules a person can read, then Isolation Forest once history builds",
     check: "Every alert states its reasons",
+    by: "code",
   },
 ];
 

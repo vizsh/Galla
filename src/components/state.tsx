@@ -68,6 +68,30 @@ export function LegendProvider({ children }: { children: ReactNode }) {
 
 export const useLegend = () => useContext(LegendCtx);
 
+/* The four khate: which page is open, shared so other sections can open one. */
+
+export type KhataId = "regulars" | "stock" | "raksha" | "orders";
+
+type KhataNav = { tab: KhataId; open: (tab: KhataId, scroll?: boolean) => void };
+
+const KhataCtx = createContext<KhataNav>({ tab: "regulars", open: () => {} });
+
+export function KhataProvider({ children }: { children: ReactNode }) {
+  const [tab, setTab] = useState<KhataId>("regulars");
+  const open = useCallback((next: KhataId, scroll = false) => {
+    setTab(next);
+    if (scroll) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("khate")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      window.setTimeout(() => document.getElementById(`tab-${next}`)?.focus({ preventScroll: true }), reduce ? 0 : 600);
+    }
+  }, []);
+  const value = useMemo(() => ({ tab, open }), [tab, open]);
+  return <KhataCtx.Provider value={value}>{children}</KhataCtx.Provider>;
+}
+
+export const useKhata = () => useContext(KhataCtx);
+
 export function useMedia(query: string) {
   const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
   useEffect(() => {

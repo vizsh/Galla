@@ -109,6 +109,15 @@ export function InkFilters() {
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
       </filter>
+      <filter id="ink-stamp" x="-6%" y="-14%" width="112%" height="128%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" result="grain" />
+        <feComponentTransfer in="grain" result="speckle">
+          <feFuncA type="discrete" tableValues="1 1 1 1 1 1 0.82 0.38 0.1 0" />
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="warp" />
+        <feDisplacementMap in="inked" in2="warp" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
     </svg>
   );
 }
