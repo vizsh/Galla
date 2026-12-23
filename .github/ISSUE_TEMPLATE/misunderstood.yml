@@ -1,0 +1,49 @@
+name: Galla misunderstood a sentence
+description: Something a shopkeeper would say, and Galla got it wrong. No code needed.
+title: "Misunderstood: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful report there is. **Please change names, numbers and amounts first:** issues are public.
+  - type: textarea
+    id: said
+    attributes:
+      label: What was said?
+      description: Word for word, in any script. If something was said just before, put that on its own line above.
+      placeholder: 500 diye 372 kate
+    validations:
+      required: true
+  - type: textarea
+    id: made
+    attributes:
+      label: What did Galla make of it?
+      placeholder: It offered to write 500 in somebody's khata
+    validations:
+      required: true
+  - type: textarea
+    id: meant
+    attributes:
+      label: What was meant?
+      placeholder: Give back 128
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [Hinglish, Hindi, English, Marathi, Gujarati, A mixture, Another]
+    validations:
+      required: true
+  - type: dropdown
+    id: shop
+    attributes:
+      label: Kind of shop
+      options: [Kirana, Stationery, Medical, Hardware, Mobile, Bakery, Dairy, Fruit and vegetables, General, Another]
+  - type: checkboxes
+    id: how
+    attributes:
+      label: How was it said?
+      options:
+        - label: By voice
+        - label: A real shopkeeper says it like this

@@ -1,102 +1,151 @@
-# Galla · landing page
+<p align="center">
+  <a href="https://galla-lemon.vercel.app/">
+    <img src="docs/images/banner.png" width="100%" alt="Galla, the khata you talk to. On a phone, a shop's whole day has been told in one sentence and is read back as a list of entries.">
+  </a>
+</p>
 
-The landing page for **Galla** (गल्ला), an AI assistant for kirana shops. It reads the UPI alerts, supplier bills, WhatsApp orders and khata a shop already has, and sends the owner three decisions on WhatsApp every morning. Galla is an entry in Bharat AI Launchpad 2027, in the Retail and Local Markets track.
+<h1 align="center">Galla</h1>
 
-The page is a static site with no backend, no analytics and no cookies. Every shop, person, phone number and amount on it is sample data, and the page says so.
+<p align="center">
+  <strong>The khata you talk to.</strong><br>
+  An AI assistant for India's kirana and other small shops.<br>
+  Say what happened in your own words. It writes the books, and answers from them.
+</p>
 
-## What's on the page
+<p align="center">
+  <a href="https://galla-lemon.vercel.app/app/"><strong>Open the app</strong></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://galla-lemon.vercel.app/">See the page</a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="docs/TOUR.md">Take the tour</a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="docs/README.md">Read the guides</a>
+</p>
 
-- **Hero:** yesterday's ledger, the three decisions as stamps, and the 8 AM WhatsApp briefing on a phone. Tap an underlined number in the phone to see the record it came from.
-- **How it works:** pick a source (UPI alert, supplier bill, WhatsApp order, khata, closing voice note) to see the ledger record Galla writes from it and which khate it feeds.
-- **One day:** five moments, from a bill photographed at 11:05 to the reminder at 8:02 the next morning, with a running total of the owner's work.
-- **Four khate, each a small working tool** on a sample shop:
-  - *Regulars*: the chance a household is still a regular (BG/NBD), with a draggable curve.
-  - *Stock*: a Croston/SBA forecast and a reorder plan you can change.
-  - *Raksha*: a payment check with rules a person can read.
-  - *Orders and udhaar*: a Hinglish order reader that writes a packing list, and udhaar reminders.
-- **Limits, the pilot plan, and back pages** for the jury and investors: market figures with sources, how the AI works, and how the pilot will be measured.
+<p align="center">
+  <a href="https://github.com/vizsh/Galla/actions/workflows/ci.yml"><img src="https://github.com/vizsh/Galla/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status of the automatic checks"></a>
+</p>
 
-The tools run in the browser; their arithmetic is in `src/lib/models.ts`. In the product a language model reads the messages; on this page a small word list does, and the page says so.
+One person sells, orders, collects, counts and remembers, often with three people waiting. Nobody fills in forms at that
+counter. A *galla* (गल्ला) is the shop's cash box. This one also keeps the shop's memory: who took udhaar, what ran out,
+whom to pay and when.
 
-## Stack
+## Say it once
 
-- [Vite 8](https://vite.dev) + [React 19](https://react.dev) + TypeScript
-- [Tailwind CSS 4](https://tailwindcss.com), with design tokens in `src/index.css`
-- [Motion](https://motion.dev) for animation (it respects the visitor's reduced-motion setting)
-- Two components from [React Bits](https://reactbits.dev): `CountUp` and `RotatingText`
-- Self-hosted fonts from [Fontsource](https://fontsource.org): Anek Latin, Anek Devanagari, Kalam, Roboto
+<p align="center">
+  <img src="docs/images/demo.gif" width="100%" alt="Moving picture. An owner types the whole day in one line: cash, an udhaar, Maggi finished, the light bill and the helper's advance. Galla shows five entries. One tap on yes saves all five, and a question about today's costs is answered from them.">
+</p>
 
-## Run it locally
+**Try one.** Each sentence below opens the app with a sample shop and says it for you. No sign-up, nothing to install.
 
-You need Node 20.19 or newer; `.nvmrc` pins 22.
+| Tell Galla | In English | What it does |
+| --- | --- | --- |
+| [Sharma ji ne 500 ka saamaan liya, 200 diye, baaki udhaar](https://galla-lemon.vercel.app/app/?shop=kirana&ask=Sharma%20ji%20ne%20500%20ka%20saamaan%20liya%2C%20200%20diye%2C%20baaki%20udhaar) | Took goods for 500, gave 200, the rest on credit | Puts only the unpaid ₹300 in the khata |
+| [HUL se 20 Surf aaye 2500 ke, 1000 diye baaki 5 tarikh ko](https://galla-lemon.vercel.app/app/?shop=kirana&ask=HUL%20se%2020%20Surf%20aaye%202500%20ke%2C%201000%20diye%20baaki%205%20tarikh%20ko) | 20 Surf came for 2,500. Gave 1,000, the rest on the 5th | Adds the stock, notes ₹1,500 owed with its date, and keeps the new buying price |
+| [500 mile](https://galla-lemon.vercel.app/app/?shop=kirana&ask=500%20mile) | Got 500 | Asks who gave it, or whether it was a sale. It never guesses which way money went |
+| [Usne galti se 5000 bheja, wapas maang raha hai](https://galla-lemon.vercel.app/app/?shop=kirana&ask=Usne%20galti%20se%205000%20bheja%2C%20wapas%20maang%20raha%20hai) | They sent 5,000 by mistake and want it back | Says stop: look in the bank app first, and let their bank sort it out |
+| [Kal kya mangana hai?](https://galla-lemon.vercel.app/app/?shop=kirana&ask=Kal%20kya%20mangana%20hai%3F) | What should I order for tomorrow? | Lists the order for the stockist who comes tomorrow |
+| [मॅगी किती उरली?](https://galla-lemon.vercel.app/app/?shop=kirana&ask=%E0%A4%AE%E0%A5%85%E0%A4%97%E0%A5%80%20%E0%A4%95%E0%A4%BF%E0%A4%A4%E0%A5%80%20%E0%A4%89%E0%A4%B0%E0%A4%B2%E0%A5%80%3F) | How much Maggi is left? (in Marathi) | Answers in Marathi, from the shop's own count |
+
+## A day with it
+
+<p align="center">
+  <img src="docs/images/a-day.png" width="100%" alt="Three phones. Morning: three things that need the owner today. A delivery: goods, bill, what was paid and what is left. Closing: five things told in one breath, on one checklist.">
+</p>
+
+- **Udhaar** as it is really told: part payments, yesterday's entry under yesterday, two Sharma jis kept apart, old dues
+  carried over from the paper khata.
+- **Suppliers:** each bill with its date, what was paid, what is left, and a list ready for the next visit.
+- **Stock:** what is left, what is about to run out, breakage and expiry. In a real shop it is an estimate and says so.
+- **Money:** sales, cash, shop costs, the helper's advance, money taken home, and an estimated profit.
+- **Regulars:** who stopped coming, what they used to buy, and a message to copy. Galla never sends one itself.
+- **Payments:** bank SMS read into entries, unusual payments pointed out, common tricks stopped with a plain warning.
+
+It speaks English, Hindi, Hinglish, Marathi and Gujarati, by voice or typing, for nine kinds of shop from kirana to
+hardware. After the first visit it opens without internet, and the records stay on the phone.
+
+## How it works
+
+<p align="center">
+  <img src="docs/images/how-it-works.png" width="100%" alt="How a sentence becomes entries. The owner says it in Hinglish. Galla picks out goods, names and money and reads it back. One yes writes the entries. The phone, a helper's phone, the shop's server and the tests all replay the same entries.">
+</p>
+
+1. **AI finds the meaning. Ordinary code does every sum.** Grammar rules and a small model trained for this job work out
+   what was said. No number in an answer ever comes from a model.
+2. **When the sentence leaves it open, Galla asks.** Who gave whom, which Sharma ji, on credit or paid: one short question,
+   answered by tap or voice. Udhaar, stock and costs are read back before they are saved, and anything saved can be undone.
+3. **Entries are added, never edited.** A mistake is taken back by another entry. The app, the optional server and the
+   tests replay the same entries, so they cannot disagree.
+
+More in [Architecture](docs/ARCHITECTURE.md) and [How it understands](docs/UNDERSTANDING.md).
+
+## How well it understands
+
+| Measured | Result |
+| --- | --- |
+| Sentences it had never seen, understood | **87%** of 113 |
+| Names, amounts and dates right in those | **94%** |
+| Figures that match a separate count of the raw entries | 180 of 180 |
+| Who gave whom, tried with 50 names in five languages | 4,200 of 4,200 the right way |
+| Time to answer, middle value on a laptop | about 3 ms |
+
+The first two rows are first tries. The others are checks we fixed Galla against until they passed. We wrote every sentence
+ourselves, so real shopkeepers are the next test. [Testing](docs/TESTING.md) has the method, and
+[every set's first score](src/app/brain/eval/README.md) is listed, the bad ones too.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```sh
+git clone https://github.com/vizsh/Galla.git
+cd Galla
 npm ci
-npm run dev        # http://localhost:5173
+npm run dev
 ```
 
-```sh
-npm run build      # type-checks, then writes the static site to dist/
-npm run preview    # serves dist/ to check the production build
-```
+The landing page is at <http://localhost:5173> and the app at <http://localhost:5173/app/>.
 
-## Settings
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Checks the types and writes the static site to `dist/` |
+| `npm run eval` | Scores the understanding and checks the sums. Fails if a target is missed |
+| `npm run eval:shops` | Orders, bills and choices in all nine kinds of shop |
+| `npm run test:server` | 117 checks on the shop server |
+| `npm run check` | All of the above, and the links in these guides |
+| `npm run server` | Starts the [shop server](server/README.md): a copy of the records, and a second phone |
+| `npm run train` | Rebuilds the small model from the practice sentences |
 
-| Variable | What it does |
-|---|---|
-| `VITE_GALLA_WHATSAPP` | The team's WhatsApp number, digits only with country code (for example `91` followed by the 10-digit number). Every "Start on WhatsApp" button opens a chat with a prefilled message. Left empty, the buttons scroll to the "Open a fresh page" section, which says the line isn't live yet. |
-| `BASE_PATH` | Only for GitHub Pages project sites, for example `/Galla/`. Defaults to `/`. |
+## Guides
 
-Copy `.env.example` to `.env.local` for local work, or set the variables in your host's dashboard. Vite bakes them in at build time, so rebuild after changing them. The build prints a warning when `VITE_GALLA_WHATSAPP` is missing.
+| To | Read |
+| --- | --- |
+| See what it does, with sentences to try | [Tour](docs/TOUR.md) |
+| Know which problems it answers, and how sure we are of them | [The shopkeeper's day](docs/PROBLEM.md) |
+| Find your way in the code | [Architecture](docs/ARCHITECTURE.md), [How it understands](docs/UNDERSTANDING.md), [Data](docs/DATA.md) |
+| Check our claims | [Testing](docs/TESTING.md) |
+| Know what is stored and who sees it | [Privacy](docs/PRIVACY.md), [Security](SECURITY.md) |
+| Change something | [Extending](docs/EXTENDING.md), [Design](docs/DESIGN.md), [Contributing](CONTRIBUTING.md) |
+| Put it online | [Deploying](docs/DEPLOY.md), [The shop server](server/README.md) |
+| See what comes next | [Roadmap](docs/ROADMAP.md), [Changelog](CHANGELOG.md) |
 
-## Deploy
+## Not there yet
 
-The build output is plain static files in `dist/`, so any static host works.
+- **No real shop uses it yet.** It is a working prototype on sample data.
+- **Voice typing needs internet,** uses the browser's own speech service and works best in Chrome. It has not been tried in a
+  noisy shop.
+- **Clearing the browser's data clears the records,** so the app offers a backup file.
+- **Not built:** reading photos of bills, reading bank SMS by itself on the phone (they are pasted in, or forwarded to the
+  server), and WhatsApp.
 
-**Vercel:** import the repository; `vercel.json` sets the install command, build command and output folder. Add `VITE_GALLA_WHATSAPP` under Project Settings > Environment Variables.
+## Credits
 
-**Netlify:** import the repository; `netlify.toml` sets the build command, publish folder and Node version. Add `VITE_GALLA_WHATSAPP` under Site configuration > Environment variables.
+Galla is an entry in Bharat AI Launchpad 2027, in the Retail and Local Markets track. Every shop, person and amount shown
+here and in the app is made up. The site has no analytics and no cookies.
 
-**GitHub Pages:** in the repository's Settings > Pages, set the source to "GitHub Actions". Optionally add `VITE_GALLA_WHATSAPP` as a repository variable (Settings > Secrets and variables > Actions > Variables). Then run **Deploy to GitHub Pages** from the Actions tab. It runs only when started by hand and builds with the right base path for `https://<user>.github.io/<repo>/`.
+One component in `src/components/reactbits/` is from [React Bits](https://reactbits.dev) by David Haz, under MIT + Commons
+Clause; its licence is beside it. [Motion](https://motion.dev) is MIT, and the fonts, mostly the Anek family by Ek
+Type, are under the SIL Open Font License, through [Fontsource](https://fontsource.org). Galla is not affiliated with
+WhatsApp, Meta, NPCI or any UPI app.
 
-**Any other host:** run `npm run build` and upload the contents of `dist/`.
-
-On every push to `main` and on pull requests, the **Build check** workflow runs `npm ci` and `npm run build`.
-
-## Editing the page
-
-- **Words and sample data:** `src/content/copy.ts` holds the navigation, the ledger rows, the three decisions, the WhatsApp briefing, where each briefing number came from, the day's five moments, the market figures and their sources, and the roadmap. `src/content/tools.ts` holds the tools' sample shop: households, stock history, payments, the catalogue and its prices, and udhaar.
-- **The models behind the tools:** `src/lib/models.ts` (BG/NBD, Croston/SBA, the payment rules, the order reader).
-- **WhatsApp link and prefilled message:** `src/lib/cta.ts`.
-- **Colours, type and spacing:** the `@theme` block at the top of `src/index.css`. Section and tool styles are in `src/styles/`.
-- **Sections:** `src/components/Hero.tsx` and `src/components/sections/` (Story is the why, Pipeline is how it works, Day, Khate, Back).
-- **The working tools:** `src/components/tools/`; `kit.tsx` has the shared controls and chart helpers.
-- **The phone:** `src/components/Phone.tsx`.
-- **Hand-drawn ink marks (circles, ticks, strike-throughs):** `src/components/Ink.tsx`.
-- **More React Bits components:** `components.json` registers the React Bits catalogue, so `npx shadcn@latest add @react-bits/<Name>-TS-TW` pulls one in. Move it into `src/components/reactbits/` afterwards, and check that `motion` stays on its current major version.
-
-Keep the page's rule: no invented customers, testimonials, pilot results, prices or logos. Market figures carry their source on the page.
-
-## Project layout
-
-```
-public/              favicon.svg, robots.txt
-src/
-  main.tsx           fonts + app entry
-  App.tsx            page order
-  index.css          tokens, page frame, hero and phone styles
-  styles/            tools.css (controls, charts, the four tools), sections.css
-  content/           copy.ts (copy and sample data), tools.ts (the tools' sample shop)
-  lib/               models.ts, WhatsApp link, source colours
-  components/        binding (header), hero, phone, ink, state
-    sections/        why, how it works, one day, four khate, limits, start, investors, fine print
-    tools/           Regulars, Stock, Raksha, Orders, and their shared kit
-    reactbits/       CountUp, RotatingText (with their licence)
-```
-
-## Credits and licences
-
-- React Bits components (`src/components/reactbits/`) are by David Haz, used under MIT + Commons Clause; the licence is in `src/components/reactbits/LICENSE.md`. `CountUp` was changed to add Indian digit grouping, and `RotatingText` to fix its split and join strings.
-- Motion: MIT. lucide-react: ISC.
-- Anek Latin, Anek Devanagari, Kalam and Roboto: SIL Open Font License 1.1, through Fontsource.
-- Galla is not affiliated with WhatsApp, Meta, NPCI or any UPI app. Product names in the samples belong to their owners.
+No licence has been chosen for Galla's own code yet, so please ask before you reuse it.

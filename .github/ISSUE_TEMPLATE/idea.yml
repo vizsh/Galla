@@ -1,0 +1,23 @@
+name: An idea
+description: Something a shop needs and Galla doesn't do.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: When does a shop need it?
+      description: The moment itself, before the solution. Who is standing where, and what goes wrong today?
+    validations:
+      required: true
+  - type: textarea
+    id: say
+    attributes:
+      label: What would the owner say?
+      description: The sentence, in their own words.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does this come from?
+      options: [I run a shop, I asked somebody who runs a shop, It is my own guess]
+    validations:
+      required: true

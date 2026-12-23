@@ -1,7 +1,7 @@
 # Optional: publish to GitHub Pages. Runs only when started by hand
 # (Actions tab > Deploy to GitHub Pages > Run workflow), after Pages is set to
 # "GitHub Actions" in Settings > Pages. Set the repository variable
-# VITE_GALLA_WHATSAPP first if the Start on WhatsApp buttons should open WhatsApp.
+# VITE_GALLA_WHATSAPP first to show a "Talk to us on WhatsApp" button.
 name: Deploy to GitHub Pages
 
 on:

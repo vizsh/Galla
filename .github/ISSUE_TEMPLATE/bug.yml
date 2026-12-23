@@ -1,0 +1,36 @@
+name: Something is broken
+description: A screen, a button, a figure or the server doesn't do what it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please leave out real customer names, numbers and records. For a weakness that could leak or change somebody's records, see [Security](https://github.com/vizsh/Galla/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Opened the sample kirana
+        2. Said "Sharma ji 240 udhaar"
+        3. Tapped "Haan, likh do"
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what should have?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: Redmi 12, Chrome
+    validations:
+      required: true
+  - type: dropdown
+    id: money
+    attributes:
+      label: Was an amount or a balance wrong?
+      options: ["No", "Yes", "Not sure"]

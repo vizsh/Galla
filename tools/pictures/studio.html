@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- Lays out the pictures in docs/images. take.mjs opens it with ?pic=<name>. The look is the app's own: see docs/DESIGN.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galla picture studio</title>
+<style>
+  @font-face { font-family: Anek; src: url(/node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2); font-weight: 100 800; unicode-range: U+0000-02FF, U+2000-206F, U+20B9, U+2190-2193; }
+  @font-face { font-family: Anek; src: url(/node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-ext-wght-normal.woff2); font-weight: 100 800; unicode-range: U+20A0-20C0; }
+  @font-face { font-family: Anek; src: url(/node_modules/@fontsource-variable/anek-devanagari/files/anek-devanagari-devanagari-wght-normal.woff2); font-weight: 100 800; unicode-range: U+0900-097F, U+200C-200D; }
+  * { box-sizing: border-box; margin: 0; }
+  :root { --paper: #fff; --wash: #f2f2ee; --wash-2: #e5e5de; --ink: #17181c; --soft: #595b61; --line: #dddcd5; --cover: #9b1c25; --spine: #741219; --pen: #1b3f9c; --gold: #f0b83f; }
+  html, body { background: transparent; }
+  body { width: 1440px; font: 450 21px/1.4 Anek, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  .panel { position: relative; overflow: hidden; border-radius: 12px; background: var(--wash); }
+  .phone { padding: 9px; border-radius: 46px; background: var(--ink); }
+  .phone > :first-child { display: block; width: 100%; border: 0; border-radius: 37px; background: var(--paper); }
+
+  /* the cover of the khata */
+  .cover { height: 600px; padding: 0 96px 0 122px; display: grid; grid-template: 600px / 1fr 404px; gap: 72px; background: linear-gradient(90deg, var(--spine) 0 40px, var(--cover) 40px); color: #fff; }
+  .cover > div:first-child { align-self: center; }
+  .cover .name { display: flex; align-items: baseline; gap: 18px; font-size: 40px; font-weight: 640; line-height: 1; letter-spacing: -0.01em; }
+  .cover .name span { color: var(--gold); font-weight: 640; letter-spacing: 0; }
+  .cover h1 { margin-top: 34px; font-size: 118px; line-height: 0.94; font-weight: 740; letter-spacing: -0.036em; }
+  .cover p { margin-top: 34px; max-width: 21em; font-size: 28px; line-height: 1.38; font-weight: 440; color: #ffe1dd; text-wrap: balance; }
+  .cover .phone { align-self: start; margin-top: 52px; }
+
+  /* three phones, and what to look for in each */
+  .strip { display: grid; grid-template: auto auto / repeat(3, 1fr); gap: 0 52px; padding: 46px 60px 60px; }
+  .strip figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  figcaption { padding-bottom: 24px; font-size: 27px; line-height: 1.24; font-weight: 660; letter-spacing: -0.012em; text-wrap: balance; }
+
+  /* how one sentence becomes entries */
+  .flow { padding: 50px 60px 48px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 66px; }
+  .step { position: relative; display: flex; flex-direction: column; }
+  .step h2 { font-size: 31px; line-height: 1.14; font-weight: 720; letter-spacing: -0.02em; }
+  .step > p { margin: 8px 0 24px; min-height: 60px; color: var(--soft); font-size: 21px; line-height: 1.36; text-wrap: pretty; }
+  .step + .step::before { content: ""; position: absolute; left: -49px; top: 3px; width: 32px; height: 30px; background: var(--ink); clip-path: path("M0 13.7h26.2l-8.4-8.4 1.9-1.9L31.3 15 19.7 26.6l-1.9-1.9 8.4-8.4H0z"); }
+  .leaf { flex: 1; background: var(--paper); border-top: 3px solid var(--ink); }
+  .leaf .said { padding: 18px 24px 17px; background: var(--wash-2); font-size: 23px; line-height: 1.34; font-weight: 520; }
+  .leaf dl { padding: 4px 24px 10px; }
+  .leaf dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 13px 0 12px; border-bottom: 1px solid var(--line); }
+  .leaf dl div:last-child { border: 0; }
+  .leaf dt { font-weight: 500; }
+  .leaf dt.k { color: var(--soft); font-weight: 450; }
+  .leaf dd { font-weight: 660; text-align: right; }
+  .leaf dl .total { margin-top: -1px; border-top: 5px double var(--ink); }
+  .leaf .yes { display: block; margin: 4px 24px 24px; padding: 14px 0 12px; border-radius: 8px; background: var(--pen); color: #fff; font-size: 22px; font-weight: 640; text-align: center; }
+  .leaf.book { border-top: 0; }
+  .leaf.book h3 { padding: 13px 24px 10px; background: var(--cover); color: #fff; font-size: 24px; line-height: 1.2; font-weight: 640; }
+  .leaf.book p { padding: 0 24px 22px; font-size: 19px; line-height: 1.38; color: var(--soft); }
+  .readers { display: grid; grid-template-columns: 1.1fr repeat(4, 1fr); gap: 0 34px; margin-top: 44px; padding-top: 24px; border-top: 3px solid var(--ink); font-size: 20px; line-height: 1.36; color: var(--soft); }
+  .readers b { display: block; color: var(--ink); font-size: 22px; font-weight: 680; }
+  .readers > strong { font-size: 24px; line-height: 1.2; font-weight: 720; letter-spacing: -0.015em; color: var(--ink); }
+
+  /* the moving picture */
+  body.demo { width: 1200px; }
+  .stage { display: grid; grid-template-columns: 1fr 368px; gap: 40px; align-items: center; height: 720px; padding: 0 96px 0 84px; border-radius: 0; }
+  .stage h1 { font-size: 76px; line-height: 0.97; font-weight: 740; letter-spacing: -0.036em; color: var(--cover); text-wrap: balance; }
+  .stage p { margin-top: 22px; font-size: 27px; line-height: 1.38; color: var(--ink); max-width: 18em; text-wrap: balance; }
+  .stage .phone { height: 664px; }
+  .stage .glass { height: 100%; overflow: clip; border-radius: 37px; }
+  .stage iframe { display: block; width: 390px; height: 720px; border: 0; transform: scale(0.8974); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<script>
+  const name = new URLSearchParams(location.search).get("pic");
+  const STRIPS = {
+    "a-day": [["morning", "You open it: three things need you"], ["bill", "Stock comes: the goods, the bill and what’s left to pay"], ["breath", "Closing time: the whole day in one breath"]],
+    "tour-udhaar": [["part", "Part paid? Only the rest goes in the khata"], ["khata", "Who owes, and for how long"], ["person", "One customer, with a message ready to copy"]],
+    "tour-suppliers": [["ask", "Whose goods? If it isn’t said, Galla asks"], ["owe", "What the shop owes, and when"], ["order", "What to order for the next visit"]],
+    "tour-answers": [["profit", "One question, one figure"], ["trick", "A payment trick, stopped in time"], ["stock", "What is about to run out"]],
+    "tour-trust": [["voice", "Tap once and talk"], ["saved", "Saved with one “haan”, undone with one tap"], ["history", "Everything written, nothing erased"]],
+    "tour-languages": [["hi", "Hindi"], ["mr", "Marathi"], ["gu", "Gujarati"]],
+    "tour-shops": [["start", "Pick what you sell"], ["medical", "A medical store’s day"], ["hardware", "A hardware shop’s day"]],
+    "tour-phones": [["owner-phones", "The owner decides whose phone may join"], ["helper-home", "The helper’s phone opens without the shop’s money"], ["helper-talk", "And won’t tell, even when asked"]],
+  };
+  const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+  const rows = (list, k = "") => `<dl>${list.map(([a, b, c = ""]) => `<div class="${c}"><dt class="${k}">${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+  if (STRIPS[name]) document.body.append(el(`<div class="panel strip">${STRIPS[name].map(([f, say]) => `<figure><figcaption>${say}</figcaption><div class="phone"><img src="/raw/${f}.png" alt=""></div></figure>`).join("")}</div>`));
+  if (name === "banner") document.body.append(el(`<div class="panel cover">
+    <div><div class="name">Galla <span lang="hi">गल्ला</span></div><h1>The khata you talk to.</h1><p>An assistant for the kirana, the stationery shop and every small counter. Say it once, in your own words.</p></div>
+    <div class="phone"><img src="/raw/breath.png" alt=""></div>
+  </div>`));
+  if (name === "how-it-works") document.body.append(el(`<div class="panel flow">
+    <div class="steps">
+      <div class="step"><h2>The owner says it</h2><p>By voice or typing, the way they would tell somebody at home.</p>
+        <div class="leaf"><div class="said">HUL se 20 Surf aaye 2500 ke, 1000 diye, baaki udhaar</div>${rows([["Language", "Hinglish"], ["Goods", "20 packets of Surf"], ["From", "HUL distributor"], ["Bill, and paid now", "₹2,500, ₹1,000"]], "k")}</div></div>
+      <div class="step"><h2>Galla reads it back</h2><p>Goods, names and money are picked out. What wasn’t said, it asks.</p>
+        <div class="leaf">${rows([["Surf Excel 1 kg", "+20 packets"], ["Bill from HUL", "₹2,500"], ["Paid now", "₹1,000"], ["Left to pay", "₹1,500", "total"]])}<span class="yes">Haan, likh do</span></div></div>
+      <div class="step"><h2>“Haan” writes the entries</h2><p>Added, never edited. A mistake is undone by one more entry.</p>
+        <div class="leaf book"><h3 lang="hi">गल्ला</h3>${rows([["Goods in, Surf", "20"], ["Owed to HUL", "₹2,500"], ["Paid to HUL", "₹1,000"], ["Buying price, Surf", "₹125"]])}<p>Every total is worked out from these lines by ordinary code.</p></div></div>
+    </div>
+    <div class="readers"><strong>The same entries, replayed by</strong><div><b>The phone</b>Works with no signal</div><div><b>A helper’s phone</b>Without the shop’s money</div><div><b>The shop’s server</b>A copy, if you want one</div><div><b>The tests</b>So the sums can’t drift</div></div>
+  </div>`));
+  if (name === "demo") {
+    document.body.classList.add("demo");
+    document.body.append(el(`<div class="panel stage"><div><h1></h1><p></p></div><div class="phone"><div class="glass"><iframe src="/app/?shop=kirana&embed=1#/chat"></iframe></div></div></div>`));
+    window.caption = (h, p) => { document.querySelector(".stage h1").textContent = h; document.querySelector(".stage p").textContent = p; };
+  }
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-name: Build check
+name: Checks
 
 on:
   push:
@@ -8,9 +8,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  check:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Build, run: npm run build }
+          - { name: Understanding and sums, run: npm run eval }
+          - { name: Every kind of shop, run: "npm run eval:shops" }
+          - { name: Shop server, run: "npm run test:server" }
+          - { name: Guides, run: "npm run check:docs" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,4 +33,4 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: ${{ matrix.run }}
