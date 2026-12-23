@@ -18,6 +18,7 @@ From "Sharma ji ne 500 ka saamaan liya, 200 diye, baaki udhaar" to ₹300 in the
 ## The path of a sentence
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#17181c", "primaryBorderColor": "#8a8a82", "lineColor": "#8a8a82", "clusterBkg": "#f2f2ee", "clusterBorder": "#9b1c25", "titleColor": "#17181c", "edgeLabelBackground": "#f2f2ee"}}}%%
 flowchart TD
   a["Sentence, typed or spoken"] --> b["One spelling for many<br/>text.ts"]
   b --> c["People, goods, figures, days<br/>people.ts, goods.ts, numbers.ts, later.ts"]

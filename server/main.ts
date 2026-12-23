@@ -3,11 +3,12 @@
 process.env.TZ = "Asia/Kolkata";
 
 import { randomInt } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { createServer, type RequestListener } from "node:http";
 import { createServer as createTls } from "node:https";
 import { networkInterfaces } from "node:os";
 import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createApp } from "./app.ts";
@@ -59,6 +60,14 @@ server.keepAliveTimeout = 40_000;
 /* ───────── a copy every hour that something changed ───────── */
 
 const copies = resolve(arg.backup ?? join(folder, "backup"));
+const holds = (file: string) => {
+  const c = new DatabaseSync(file, { readOnly: true });
+  try {
+    return (c.prepare("SELECT count(*) AS n FROM entry").get() as { n: number }).n;
+  } finally {
+    c.close();
+  }
+};
 let copied = -1;
 function backup() {
   const changes = (db.prepare("SELECT coalesce(sum(last_n), 0) + (SELECT count(*) FROM device) + (SELECT count(*) FROM audit) AS n FROM shop").get() as { n: number }).n;
@@ -66,11 +75,17 @@ function backup() {
   mkdirSync(copies, { recursive: true });
   const stamp = new Date().toLocaleString("sv-SE").replace(/[^\d]/g, "").slice(0, 10);
   const file = join(copies, `galla-${stamp}.db`);
-  rmSync(file, { force: true });
-  db.prepare("VACUUM INTO ?").run(file);
+  // Finished first, then put in place: a power cut in the middle can't cost the copy that was there.
+  const fresh = join(copies, "unfinished.db");
+  rmSync(fresh, { force: true });
+  db.prepare("VACUUM INTO ?").run(fresh);
+  // When an older copy was put back, this hour's may hold more than the server does now. Then it stays, under another name.
+  const before = join(copies, `galla-${stamp}-before.db`);
+  if (existsSync(file) && !existsSync(before) && holds(file) > holds(fresh)) renameSync(file, before);
+  renameSync(fresh, file);
   copied = changes;
   // Keep the last 24 copies, then one a day for 14 days.
-  const all = readdirSync(copies).filter((f) => /^galla-\d{10}\.db$/.test(f)).sort().reverse();
+  const all = readdirSync(copies).filter((f) => /^galla-\d{10}(-before)?\.db$/.test(f)).sort().reverse();
   const days = new Set<string>();
   all.forEach((f, i) => {
     const day = f.slice(6, 14);
@@ -128,3 +143,5 @@ function stop() {
 }
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
+// Windows has no such signals for a program run by another one, so process managers send this instead.
+process.on("message", (m) => m === "shutdown" && stop());

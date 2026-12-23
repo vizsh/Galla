@@ -15,18 +15,18 @@ for a second phone. All three run the same understanding and the same sums.
 ## The parts
 
 ```mermaid
-flowchart LR
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#17181c", "primaryBorderColor": "#8a8a82", "lineColor": "#8a8a82", "clusterBkg": "#f2f2ee", "clusterBorder": "#9b1c25", "titleColor": "#17181c", "edgeLabelBackground": "#f2f2ee"}}}%%
+flowchart TB
   subgraph phone["The owner's phone, in the browser"]
     ui["Screens and voice"] --> chat["Conversation"]
     chat --> brain["Brain<br/>understands and answers"]
     book["The shop<br/>rebuilt from its entries"] --> brain
-    chat -- "entries, after a yes" --> disk[("Records<br/>IndexedDB")]
+    chat -- "entries, after a yes" --> disk["Records<br/>IndexedDB"]
     disk --> book
   end
   chat -. "only sentences it isn't sure of" .-> ai["Local AI, optional<br/>Ollama on the same computer"]
-  disk <-. "sync, optional" .-> server["Shop server<br/>same brain, same sums"]
-  server --- db[("SQLite")]
-  server <-.-> other["Helper's or<br/>accountant's phone"]
+  disk <-. "sync, optional" .-> server["Shop server<br/>same brain, same sums, SQLite"]
+  other["Helper's or<br/>accountant's phone"] <-.-> server
 ```
 
 | Part | Folder | What it knows |
@@ -44,23 +44,26 @@ flowchart LR
 ## One sentence, start to finish
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#17181c", "primaryBorderColor": "#8a8a82", "lineColor": "#8a8a82", "actorBkg": "#f2f2ee", "actorBorder": "#8a8a82", "actorLineColor": "#8a8a82", "signalColor": "#17181c", "signalTextColor": "#17181c", "noteBkgColor": "#f2f2ee", "noteBorderColor": "#dddcd5", "noteTextColor": "#17181c"}}}%%
 sequenceDiagram
-  actor Owner
+  participant Owner
   participant Chat as Conversation
   participant Brain
   participant Shop
   participant Disk as Records
 
-  Owner->>Chat: "Sharma ji 250 udhaar, Maggi khatam"
-  Chat->>Brain: the words, the shop, what was said before
-  Brain->>Shop: who is Sharma ji? what do they owe?
-  Brain-->>Chat: two entries ready, one question: "Sab likh doon?"
-  Chat-->>Owner: reads it back, on screen and aloud
-  Note over Chat,Disk: nothing has been saved yet
-  Owner->>Chat: "haan"
-  Chat->>Disk: two entries added
-  Disk->>Shop: replay
-  Shop-->>Owner: new balance and stock, with Undo beside them
+  rect rgb(255, 255, 255)
+    Owner->>Chat: "Sharma ji 250 udhaar, Maggi khatam"
+    Chat->>Brain: the words, the shop, what was said before
+    Brain->>Shop: which Sharma ji? owes what?
+    Brain-->>Chat: two entries, and "Sab likh doon?"
+    Chat-->>Owner: reads it back, on screen and aloud
+    Note over Chat,Disk: nothing has been saved yet
+    Owner->>Chat: "haan"
+    Chat->>Disk: two entries added
+    Disk->>Shop: replay
+    Shop-->>Owner: the new balance and stock, with an undo
+  end
 ```
 
 The brain is a plain function: `ask(sentence, shop, context, options)` returns an answer and the new context. It never
@@ -93,7 +96,7 @@ server/
   main.ts                           starts the server: options, hourly copies, addresses
   app.ts                            logins, entries, bank SMS, questions
   db.ts                             the tables; the database itself refuses edits
-  http.ts, test.ts                  requests, and 117 checks on all of it
+  http.ts, test.ts                  requests, and 119 checks on all of it
 src/
   App.tsx, components/              the landing page
   content/, styles/                 its words and its look

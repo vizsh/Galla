@@ -111,7 +111,7 @@ The landing page is at <http://localhost:5173> and the app at <http://localhost:
 | `npm run build` | Checks the types and writes the static site to `dist/` |
 | `npm run eval` | Scores the understanding and checks the sums. Fails if a target is missed |
 | `npm run eval:shops` | Orders, bills and choices in all nine kinds of shop |
-| `npm run test:server` | 117 checks on the shop server |
+| `npm run test:server` | 119 checks on the shop server |
 | `npm run check` | All of the above, and the links in these guides |
 | `npm run server` | Starts the [shop server](server/README.md): a copy of the records, and a second phone |
 | `npm run train` | Rebuilds the small model from the practice sentences |

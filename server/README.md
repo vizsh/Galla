@@ -74,7 +74,7 @@ The server copies its database every hour that something changed, and once when 
 
 To restore: stop the server, delete `galla.db`, `galla.db-shm` and `galla.db-wal` in the data folder, copy the file you want there
 as `galla.db`, and start again. **Entries written after that copy come back by themselves:** each phone notices the server is behind
-and sends them again.
+and sends them again. A copy that holds more is never replaced by one that holds less. It stays, with `-before` in its name.
 
 ## How it stays right
 

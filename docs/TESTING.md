@@ -89,7 +89,7 @@ down: in Hindi, "Shimla mirch" (capsicum) had become green chilli, because "Shim
 
 ## The server
 
-`npm run test:server` starts a real server on a free port with an empty folder and talks to it as a phone would: 117 checks. Among
+`npm run test:server` starts a real server on a free port with an empty folder and talks to it as a phone would: 119 checks. Among
 them:
 
 - Sending the same entries twice, or in pieces, changes nothing.
@@ -97,7 +97,7 @@ them:
 - Shops can't see each other, and a removed phone is cut off at once.
 - The database itself refuses to rewrite an entry.
 - 20,000 entries are sent, read back and answered from in about a second.
-- Records survive a restart, and a copy can be restored.
+- Records survive a crash, and an older copy can be put back without losing anything.
 - The server and the phone give the same answers.
 
 ## When a check fails

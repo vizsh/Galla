@@ -312,18 +312,19 @@ db.close();
 /* The real program: start, save, stop, start again, and restore from its own copy. */
 await step("records survive a restart, and the copy can be restored", async () => {
   const run = (dir: string) =>
-    new Promise<{ url: string; code: string; stop: () => Promise<void> }>((ok, no) => {
-      const p = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", fileURLToPath(new URL("./main.ts", import.meta.url)), "--port", "0", "--data", dir], { stdio: ["ignore", "pipe", "pipe"] });
+    new Promise<{ url: string; code: string; stop: () => Promise<void>; crash: () => Promise<void> }>((ok, no) => {
+      const p = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", fileURLToPath(new URL("./main.ts", import.meta.url)), "--port", "0", "--data", dir], { stdio: ["ignore", "pipe", "pipe", "ipc"] });
       let out = "";
       const timer = setTimeout(() => (p.kill(), no(new Error(`didn't start: ${out}`))), 15_000);
-      p.stderr.on("data", (d) => (out += d));
-      p.stdout.on("data", (d) => {
+      p.stderr!.on("data", (d) => (out += d));
+      p.stdout!.on("data", (d) => {
         out += d;
         const url = /On this computer:\s+(\S+)/.exec(out)?.[1];
         const code = /Setup code:\s+(\w{4} \w{4})/.exec(out)?.[1];
         if (!url || !code || !/Records:/.test(out)) return;
         clearTimeout(timer);
-        ok({ url: url.replace("localhost", "127.0.0.1"), code, stop: () => new Promise((done) => (p.once("exit", () => done()), p.kill("SIGINT"))) });
+        const gone = new Promise<void>((done) => p.once("exit", () => done()));
+        ok({ url: url.replace("localhost", "127.0.0.1"), code, stop: () => (p.send("shutdown"), gone), crash: () => (p.kill("SIGKILL"), gone) });
       });
     });
   const dir = join(folder, "real");
@@ -332,15 +333,22 @@ await step("records survive a restart, and the copy can be restored", async () =
   let s = await run(dir);
   const { token } = await post(s.url, "/v1/link", "", { code: s.code, device: { id: "phone-a" }, shop: mine });
   is("saved", (await post(s.url, "/v1/entries", token, { entries: written })).saved, written.length);
-  await s.stop();
+  await s.crash();
   s = await run(dir);
-  is("still there after a restart, same login", (await read(s.url, token)).entries.length, written.length);
+  is("still there after a crash, same login", (await read(s.url, token)).entries.length, written.length);
   await s.stop();
-  const copy = readdirSync(join(dir, "backup")).filter((f) => f.endsWith(".db")).sort().at(-1);
-  is("a copy was made", !!copy);
-  const c = new DatabaseSync(join(dir, "backup", copy!), { readOnly: true });
-  const rows = c.prepare("SELECT * FROM entry ORDER BY n").all() as Any[];
-  c.close();
+  const copies = () =>
+    readdirSync(join(dir, "backup"))
+      .sort()
+      .map((f) => {
+        const c = new DatabaseSync(join(dir, "backup", f), { readOnly: true });
+        const rows = c.prepare("SELECT * FROM entry ORDER BY n").all() as Any[];
+        c.close();
+        return { f, rows };
+      });
+  is("a copy was made", copies().length > 0);
+  const { f: copy, rows } = copies().at(-1)!;
+  copyFileSync(join(dir, "backup", copy), join(folder, "older.db"));
   const back = buildShop({ ...mine, entries: rows.map((r) => ({ id: r.id, shop: r.shop_id, device: r.phone, by: r.by, at: r.at, day: r.day, kind: r.kind, data: JSON.parse(r.data) })) as Entry[] }, clock);
   const was = buildShop({ ...mine, entries: written }, clock);
   is("the restored shop is the same shop", [back.stock, back.credit, back.todayRec, back.closed], [was.stock, was.credit, was.todayRec, was.closed]);
@@ -353,9 +361,11 @@ await step("records survive a restart, and the copy can be restored", async () =
   is("the phone knows the last entry it read", [ahead.next, ahead.mark], [written.length + 1, more[0].id]);
   is("same server, nothing to send again", !(await read(s.url, token, `?after=${ahead.next}&mark=${ahead.mark}`)).behind);
   await s.stop();
+  is("stopping makes one more copy, with the last entry in it", copies().at(-1)!.rows.length, written.length + 1);
   for (const f of readdirSync(dir)) if (f.startsWith("galla.db")) rmSync(join(dir, f));
-  copyFileSync(join(dir, "backup", copy!), join(dir, "galla.db"));
+  copyFileSync(join(folder, "older.db"), join(dir, "galla.db"));
   s = await run(dir);
+  is("the fuller copy isn't replaced by the older one", copies().some((c) => c.rows.length === written.length + 1));
   const behind = await read(s.url, token, `?after=${ahead.next}&mark=${ahead.mark}`);
   is("an older copy says it is behind", [behind.behind, behind.next, behind.entries.length], [true, 0, 0]);
   is("sending everything again fills the gap", (await post(s.url, "/v1/entries", token, { entries: [...written, ...more] })).saved, 1);
