@@ -18,20 +18,22 @@
     <style>
       /* What shows while the app loads: the same red cover in the same place, so nothing jumps. */
       body { margin: 0; background: #fff; }
-      .boot { box-sizing: border-box; display: flex; align-items: center; height: calc(56px + env(safe-area-inset-top)); padding: calc(4px + env(safe-area-inset-top)) 16px 0; color: #fff; background: #9b1c25; font: 700 19.84px/1.2 "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif; }
+      .boot { box-sizing: border-box; display: flex; align-items: center; min-height: calc(56px + env(safe-area-inset-top)); padding: calc(12px + env(safe-area-inset-top)) 16px 8px; color: #fff; background: #9b1c25; font: 700 1.24rem/1.2 "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif; }
       .boot b { font-weight: inherit; }
       .boot [lang="hi"], .first .boot :not([lang]) { display: none; }
-      .first .boot { align-items: flex-end; height: auto; min-height: 26dvh; padding-bottom: 14px; font-size: 80px; font-weight: 760; line-height: 1.06; }
+      .first .boot { align-items: flex-end; min-height: 26dvh; padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 14px; font-size: 5rem; font-weight: 760; line-height: 1.06; }
       .first .boot [lang="hi"] { display: block; }
+      .nojs { margin: 0; padding: 24px 16px; color: #17181c; font: 1.125rem/1.5 "Anek Latin Variable", system-ui, sans-serif; }
       @media (min-width: 700px) {
-        .boot { padding-inline: max(24px, calc((100vw - 700px) / 2 + 24px)); }
+        .boot, .nojs { padding-inline: max(24px, calc((100vw - 700px) / 2 + 24px)); }
         .first .boot { padding-inline: max(24px, calc((100vw - 560px) / 2 + 24px)); }
       }
       @media (min-width: 1000px) {
         .first .boot { padding-inline: max(32px, calc((100vw - 560px) / 2 + 32px)); }
-        html:not(.first) .boot { display: block; width: 168px; height: 100dvh; padding: 22px 0 0 20px; font-size: 2.3rem; font-weight: 760; }
+        html:not(.first) .boot { display: block; width: 168px; height: 100dvh; padding: 22px 20px; font-size: 2.3rem; font-weight: 760; }
         html:not(.first) .boot [lang="hi"] { display: block; }
         html:not(.first) .boot :not([lang]) { display: none; }
+        .nojs { position: absolute; top: 0; left: 168px; padding: 24px 32px; }
       }
     </style>
     <script>
@@ -43,8 +45,9 @@
   <body>
     <div id="root"><div class="boot" role="status"><b>Galla</b><b lang="hi">गल्ला</b></div></div>
     <noscript>
-      <p style="margin: 2rem; font: 18px/1.5 system-ui, sans-serif; color: #1e2f6b; background: #fbfcff; padding: 1.5rem">
-        The Galla app runs in your browser and needs JavaScript.
+      <p class="nojs">
+        Galla runs in your browser and needs JavaScript. Please turn it on in the browser's settings, then open this
+        page again.
       </p>
     </noscript>
     <script type="module" src="/src/app/main.tsx"></script>

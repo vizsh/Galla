@@ -28,6 +28,7 @@ The first version of the working app and the shop server.
 - A helper's phone is now sent only what is on a short list. Before, a new kind of entry would have been sent by default.
 - A sample shop opened again after midnight showed ₹0 and an empty day. It now shows an evening's work, as on the first visit.
 - Putting back an older copy on the server could cost a newer copy from the same hour. The fuller one now stays.
+- With JavaScript turned off, the app showed a computer only a red strip. It now says what it needs on the first screen.
 
 **The landing page**
 
