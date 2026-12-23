@@ -1,0 +1,364 @@
+/* ───────── what it won't do: a conversation ───────── */
+
+.wont {
+  padding-block: var(--band-y);
+  background: #fff;
+}
+
+.wont-in {
+  display: grid;
+  gap: 40px clamp(40px, 6vw, 104px);
+}
+
+.wont-copy {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 18px;
+}
+
+.wont-rule {
+  margin: 0;
+  max-width: 32em;
+  color: var(--color-ink-soft);
+}
+
+/* The same page as in the app: a red cover, lines to tap, and the answer under the one that was. */
+.chat {
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid #cfd2dc;
+  border-radius: 12px;
+  background: #fff;
+  color: #17181c;
+}
+
+.chat-top {
+  margin: 0;
+  padding: 16px 22px 12px;
+  background: var(--color-cloth);
+  color: #fff;
+  font-weight: 680;
+  font-size: 1.16rem;
+}
+
+.chat ul {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+
+.chat li + li::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-inline: 22px;
+  background: #dddcd5;
+}
+
+.chat [data-open]::before,
+.chat [data-open] + li::before {
+  visibility: hidden;
+}
+
+.chat-you {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 22px 10px;
+  border: 0;
+  background: none;
+  color: var(--color-pen);
+  font: inherit;
+  font-weight: 560;
+  font-size: clamp(1.06rem, 1rem + 0.25vw, 1.18rem);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-you:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.chat-you:focus-visible {
+  outline-offset: -3px;
+}
+
+[data-open] .chat-you {
+  background: #f2f2ee;
+  color: #17181c;
+  font-weight: 640;
+  text-decoration: none;
+  cursor: default;
+}
+
+.chat-room {
+  overflow: hidden;
+}
+
+.chat-galla {
+  min-height: 60px;
+  margin: 0;
+  padding: 15px 22px 20px;
+  font-size: clamp(1.08rem, 1rem + 0.32vw, 1.24rem);
+  line-height: 1.42;
+}
+
+.chat-wait {
+  color: #595b61;
+}
+
+@media (min-width: 1000px) {
+  .wont-in {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .wont-copy {
+    position: sticky;
+    top: calc(var(--nav-h) + 48px);
+  }
+  .chat {
+    min-height: 540px;
+  }
+}
+
+/* ───────── your own shop ───────── */
+
+.own {
+  padding-block: var(--band-y);
+  background: #fdf3e3;
+}
+
+.own-in {
+  display: grid;
+  gap: 40px clamp(36px, 5vw, 84px);
+  align-items: center;
+}
+
+.own-copy {
+  display: grid;
+  gap: 20px;
+}
+
+.own-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.own-kinds input {
+  position: absolute;
+  opacity: 0;
+}
+
+.own-kinds span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 3px 15px 1px;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-ink), color 0.18s var(--ease-ink);
+}
+
+.own-kinds span:hover {
+  background: #f8e2bf;
+}
+
+.own-kinds :checked + span {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.own-kinds :focus-visible + span {
+  outline: 2.5px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.own-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 8px;
+}
+
+.own-look {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-pen);
+  font-weight: 620;
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+}
+
+.own-look:hover {
+  text-decoration: underline;
+}
+
+.own-note {
+  margin: 0;
+  max-width: 34em;
+  font-size: 16.5px;
+  color: var(--color-ink-soft);
+}
+
+.own-shop {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.front-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The board is a text box: what is typed is what is painted. */
+.sign {
+  position: absolute;
+  inset: 4.6cqw 5cqw auto;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 12.6cqw;
+  border-radius: 1.6cqw;
+  background: var(--color-cloth-face);
+  box-shadow: inset 0 0 0 0.55cqw #741219, inset 0 0 0 0.9cqw #e8a317, 0 1.2cqw 2.2cqw -1cqw rgb(90 40 10 / 0.6);
+  cursor: text;
+}
+
+.sign:focus-within {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+.sign input {
+  width: 100%;
+  height: 6.9cqw;
+  padding: 0 3cqw;
+  border: 0;
+  background: none;
+  color: #fff3d6;
+  caret-color: #f3c55c;
+  font-family: "Anek Latin Variable", "Anek Devanagari", "Anek Gujarati Variable", var(--font-sans);
+  font-weight: 780;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-align: center;
+  outline: none;
+}
+
+.sign input::placeholder {
+  color: #f0b9a8;
+  opacity: 1;
+}
+
+.sign-kind {
+  margin-top: 0.1cqw;
+  font-weight: 600;
+  font-size: max(10.5px, 2.1cqw);
+  line-height: 1.1;
+  color: #f7d072;
+}
+
+.sign-hint {
+  position: absolute;
+  top: -14px;
+  right: 3cqw;
+  padding: 6px 12px 4px;
+  border-radius: 4px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+/* The first thing that shop's owner would ask. */
+.own-ask {
+  position: absolute;
+  left: 50%;
+  bottom: 2.4cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 5px 20px 3px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-pen);
+  font-weight: 620;
+  font-size: clamp(16px, 2.3cqw, 19px);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(30 47 107 / 0.25);
+  translate: -50% 0;
+  animation: own-ask 0.5s var(--ease-ink);
+}
+
+.own-ask:hover {
+  background: var(--color-pen);
+  color: #fff;
+}
+
+@keyframes own-ask {
+  from {
+    opacity: 0.4;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .own-ask {
+    animation: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .own-in {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+}
+
+/* One column: title, shop, then the choices under it. */
+@media (max-width: 999px) {
+  .own-in {
+    gap: 18px;
+  }
+  .own-copy {
+    display: contents;
+  }
+  .own-shop {
+    order: 1;
+    margin-block: 14px 34px;
+  }
+  .own-kinds {
+    order: 2;
+  }
+  .own-go {
+    order: 3;
+  }
+  .own-note {
+    order: 4;
+  }
+}
+
+@media (max-width: 699px) {
+  .own-ask {
+    bottom: -24px;
+  }
+  .sign-hint {
+    top: -31px;
+    right: 0;
+  }
+}

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.woff2 binary
+
+# Written by `npm run train`, not by hand.
+src/app/brain/weights.ts linguist-generated=true -diff
+package-lock.json linguist-generated=true

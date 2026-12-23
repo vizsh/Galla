@@ -1,0 +1,27 @@
+/* Galla brand tokens, shared by the landing page and the app. */
+@theme static {
+  --color-cloth: #9b1c25;
+  --color-cloth-face: #b3202a;
+  --color-cloth-deep: #741219;
+  --color-gold: #e8a317;
+  --color-paper: #fbfcff;
+  --color-ink: #1e2f6b;
+  --color-ink-soft: #3d4f8a;
+  /* What can be tapped, here and in the app. */
+  --color-pen: #1b3f9c;
+  --color-pen-deep: #142f78;
+  --color-stamp: #cf3426;
+  --color-stamp-deep: #b02a1d;
+  --color-upi: #2b4fb5;
+  --color-bill: #96600a;
+  --color-wa: #00806a;
+  --color-khata: #6a3d9a;
+  --color-rule: rgb(30 47 107 / 0.14);
+  --color-rule-red: rgb(216 57 43 / 0.5);
+
+  --font-sans: "Anek Latin Variable", "Anek Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Kalam", "Anek Devanagari", cursive;
+  --font-phone: "Roboto Variable", "Anek Devanagari", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-ink: cubic-bezier(0.16, 1, 0.3, 1);
+}

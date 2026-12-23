@@ -1,0 +1,71 @@
+/* A few choices drawn as one switch. */
+
+.ctl-label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--color-ink-soft);
+}
+
+.seg {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.seg-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #eceef5;
+}
+
+.seg-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px 4px;
+  border-radius: 5px;
+  color: var(--color-ink-soft);
+  font-weight: 560;
+  font-size: 15.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-ink);
+}
+
+.seg-opt:hover {
+  color: var(--color-ink);
+}
+
+.seg-opt[data-on] {
+  color: var(--color-ink);
+}
+
+.seg-opt:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+.seg-text {
+  position: relative;
+  z-index: 1;
+}
+
+.seg-ink {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.seg-stack .seg-row {
+  display: grid;
+}

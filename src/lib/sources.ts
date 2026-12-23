@@ -7,6 +7,4 @@ export const SOURCES: Record<SourceId, { label: string; ink: string }> = {
   khata: { label: "Khata", ink: "var(--color-khata)" },
 };
 
-export const SOURCE_ORDER: SourceId[] = ["upi", "bill", "wa", "khata"];
-
 export const cn = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");

@@ -1,0 +1,23 @@
+{
+  "name": "Galla",
+  "short_name": "Galla",
+  "description": "Dukaan ki yaaddasht. The shop's memory: udhaar, stock, bills and payments, by voice or text.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#9b1c25",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Speak to Galla", "short_name": "Speak", "url": "./#/chat/~voice", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Write udhaar", "short_name": "Udhaar", "url": "./#/chat/~udhaar", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Make a bill", "short_name": "Bill", "url": "./#/chat/~bill", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

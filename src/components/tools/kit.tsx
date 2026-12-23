@@ -1,59 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { SOURCES, cn, type SourceId } from "@/lib/sources";
-import { InkDraw } from "../Ink";
-import { useOpening } from "../state";
+import { SOURCES, type SourceId } from "@/lib/sources";
+import { TickSign } from "../signs";
+import { useReduced } from "../state";
 
-/** Choices that behave as radio buttons, drawn as ledger tabs with an ink underline. */
-export function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  className,
-  hideLabel,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: ReactNode }[];
-  onChange: (v: T) => void;
-  className?: string;
-  hideLabel?: boolean;
-}) {
-  const name = useId();
-  return (
-    <fieldset className={cn("seg", className)}>
-      <legend className={cn("ctl-label", hideLabel && "sr-only")}>{label}</legend>
-      <div className="seg-row">
-        {options.map((o) => {
-          const on = value === o.value;
-          return (
-            <label key={o.value} className="seg-opt" data-on={on || undefined}>
-              <input
-                type="radio"
-                name={name}
-                value={o.value}
-                checked={on}
-                onChange={() => onChange(o.value)}
-                className="sr-only"
-              />
-              <span className="seg-text">{o.label}</span>
-              {on && (
-                <motion.span
-                  layoutId={`${name}-ink`}
-                  className="seg-ink"
-                  transition={{ type: "spring", stiffness: 520, damping: 40 }}
-                />
-              )}
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
-/** A range input on a ruled track, with its value written beside the label. */
+/** A range input with its value beside the label. */
 export function Slider({
   label,
   value,
@@ -111,47 +62,39 @@ export function Slider({
   );
 }
 
-/** A checkbox ticked in ink. */
+/** A checkbox. */
 export function InkCheck({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="inkcheck">
       <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="inkcheck-box" aria-hidden="true">
-        {checked && <InkDraw shape="tick" when width={2.8} duration={0.28} />}
+        {checked && <TickSign size={17} />}
       </span>
       <span>{label}</span>
     </label>
   );
 }
 
-/** A decision stamp. Give it a new `stampKey` and it comes down again. */
-export function Stamp({
-  title,
-  detail,
-  tilt = -1.2,
-  stampKey,
-  className,
-}: {
-  title: string;
-  detail?: string;
-  tilt?: number;
-  stampKey: string;
-  className?: string;
-}) {
-  const { reduced } = useOpening();
+/** The decision a khata comes to. Give it a new `stampKey` and it appears again. */
+export function Stamp({ title, detail, stampKey }: { title: string; detail?: string; stampKey: string }) {
+  const reduced = useReduced();
   return (
     <motion.div
       key={stampKey}
-      className={cn("stamp", className)}
-      style={{ rotate: tilt }}
-      initial={reduced ? false : { opacity: 0, scale: 1.4, rotate: tilt + 6 }}
-      animate={{ opacity: 1, scale: 1, rotate: tilt }}
-      transition={{ type: "spring", stiffness: 560, damping: 17, mass: 0.9, opacity: { duration: 0.08 } }}
+      className="stamp"
+      initial={reduced ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
     >
       <span className="stamp-title">{title}</span>
       {detail && <span className="stamp-detail">{detail}</span>}
     </motion.div>
   );
+}
+
+/** A small tick before a line that is fine. */
+export function Tick() {
+  return <TickSign className="tick" />;
 }
 
 export type Feed = SourceId | "voice";
@@ -162,7 +105,6 @@ export const feedLabel = (f: Feed) => (f === "voice" ? "Closing note" : SOURCES[
 /** One khata page: the promise, what it reads, its limit, and the working tool. */
 export function KhataPage({
   name,
-  hi,
   promise,
   reads,
   limit,
@@ -171,7 +113,6 @@ export function KhataPage({
   aside,
 }: {
   name: string;
-  hi: string;
   promise: string;
   reads: Feed[];
   limit: string;
@@ -184,12 +125,9 @@ export function KhataPage({
       <header className="kpage-head">
         <div>
           <h3 className="h3">
-            {name}{" "}
-            <span className="kpage-hi" lang="hi">
-              {hi}
-            </span>
+            {promise}
+            <span className="sr-only"> {name}</span>
           </h3>
-          <p className="kpage-promise">{promise}</p>
         </div>
         <div className="kpage-decision" aria-live="polite">
           {aside}
@@ -207,7 +145,7 @@ export function KhataPage({
         </p>
         <p className="kpage-method">{method}</p>
         <p className="kpage-limit">
-          <span className="hand">Limit:</span> {limit}
+          <b>Limit:</b> {limit}
         </p>
       </footer>
     </div>

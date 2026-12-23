@@ -3,8 +3,8 @@ import { motion } from "motion/react";
 import { HOUSEHOLDS, type Household } from "@/content/tools";
 import { clamp, inr, pAlive, regularsCall, rhythm } from "@/lib/models";
 import { SOURCES } from "@/lib/sources";
-import { Tick } from "../Ink";
-import { KhataPage, SampleTag, Slider, Stamp, linear, useChartWidth } from "./kit";
+import { useMedia } from "../state";
+import { KhataPage, SampleTag, Slider, Stamp, linear, useChartWidth, Tick } from "./kit";
 
 const MAX_QUIET = 40;
 
@@ -35,14 +35,12 @@ export function Regulars() {
             ? `No visit in ${quiet} days. Usually every ${r.usualGap}.`
             : `${quiet} days quiet, ${Math.round(times)} times the usual gap.`
         }
-        tilt={-1.4}
       />
     );
 
   return (
     <KhataPage
       name="Regulars"
-      hi="ग्राहक"
       promise="Notices when a regular goes quiet, and ranks them by rupees at stake."
       reads={["upi", "wa", "khata"]}
       method="BG/NBD on the shop's own households: how likely a household is still a regular, given how often it came and how long it has been quiet."
@@ -118,6 +116,7 @@ function HouseholdRow({ h, on, quiet, onPick }: { h: Household; on: boolean; qui
 
 function RhythmStrip({ h, quiet }: { h: Household; quiet: number }) {
   const [figRef, W] = useChartWidth();
+  const touch = useMedia("(hover: none)");
   const k = W < 460 ? 0.78 : 1;
   const r = rhythm(h.visits.map((v) => v.ago));
   const [hover, setHover] = useState<number | null>(null);
@@ -128,7 +127,7 @@ function RhythmStrip({ h, quiet }: { h: Household; quiet: number }) {
   const shown = hover !== null ? h.visits[hover] : null;
   return (
     <figure className="chart" ref={figRef}>
-      <svg viewBox={`0 0 ${W} 96`} className="chart-svg" role="img" aria-label={`${h.name}'s visits over the last ${r.firstAgo} days`}>
+      <svg viewBox={`0 0 ${W} 108`} className="chart-svg" role="img" aria-label={`${h.name}'s visits over the last ${r.firstAgo} days`}>
         <line x1={16} x2={W - 16} y1={base} y2={base} className="axis" />
         {Array.from({ length: Math.floor((r.tx + MAX_QUIET) / 7) + 1 }, (_, w) => (
           <line key={w} x1={x(w * 7)} x2={x(w * 7)} y1={base} y2={base + 5} className="axis" />
@@ -163,7 +162,7 @@ function RhythmStrip({ h, quiet }: { h: Household; quiet: number }) {
               d={`M${x(r.tx) + 6} 80 V86 H${x(today) - 4} V80`}
               fill="none"
             />
-            <text x={(x(r.tx) + x(today)) / 2} y={94} textAnchor="middle" className="chart-hand">
+            <text x={(x(r.tx) + x(today)) / 2} y={104} textAnchor="middle" className="chart-hand">
               {quiet} days{gapWide ? ", nothing" : ""}
             </text>
           </g>
@@ -182,7 +181,7 @@ function RhythmStrip({ h, quiet }: { h: Household; quiet: number }) {
             <span className="key key-upi">UPI</span>
             <span className="key key-wa">WhatsApp</span>
             <span className="key key-khata">Khata</span>
-            <span className="chart-cap-note">Point at a visit</span>
+            <span className="chart-cap-note">{touch ? "Tap a visit" : "Point at a visit"}</span>
           </>
         )}
       </figcaption>
@@ -257,7 +256,7 @@ function AliveCurve({
         <text x={R - 6} y={sy(0.2) + 4} textAnchor="end" className="zone-label">
           call
         </text>
-        {[0, 10, 20, 30, 40].map((v) => (
+        {(W < 420 ? [0, 10, 20, 40] : [0, 10, 20, 30, 40]).map((v) => (
           <text key={v} x={sx(v)} y={B + 18} textAnchor={v === 40 ? "end" : "middle"} className="chart-num" dx={v === 40 ? 6 : 0}>
             {v === 40 ? "40 days quiet" : v}
           </text>

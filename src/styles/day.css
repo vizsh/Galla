@@ -1,0 +1,461 @@
+/* ───────── a day, from the seller's side of the counter ───────── */
+
+.day {
+  padding-top: var(--band-y);
+  background: #fff;
+}
+
+.stall {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background: #cfd9f1;
+}
+
+.stall-view {
+  position: relative;
+}
+
+.outside {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 720;
+  overflow: hidden;
+}
+
+.outside .sky,
+.outside svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.said {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 23px;
+  fill: var(--color-ink);
+}
+
+.steam {
+  animation: steam 3.2s ease-in-out infinite;
+}
+
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(3px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    animation: none;
+  }
+}
+
+/* ── the card on the wall ── */
+
+.moment-card {
+  width: 100%;
+  max-width: 470px;
+  padding: clamp(20px, 2vw, 30px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(20 30 80 / 0.18);
+}
+
+.moment-time {
+  margin: 0;
+  font-weight: 640;
+  font-size: 1.06rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-cloth-face);
+}
+
+.moment-title {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.15rem);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+}
+
+.moment-mind {
+  margin: 8px 0 0;
+  font-family: "Kalam", cursive;
+  font-size: 1.12rem;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+}
+
+.talk {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.talk-turn {
+  display: grid;
+  gap: 10px;
+}
+
+.talk p {
+  margin-block: 0;
+  line-height: 1.36;
+}
+
+/* As in the app: what was said is a line across the page, the answer stands under it. */
+.talk-you {
+  margin-inline: calc(-1 * clamp(20px, 2vw, 30px));
+  padding: 10px clamp(20px, 2vw, 30px) 8px;
+  background: #f2f2ee;
+  color: #17181c;
+  font-size: 1.04rem;
+  font-weight: 640;
+}
+
+
+.talk-galla {
+  color: #17181c;
+  font-size: 1.06rem;
+  font-weight: 460;
+}
+
+.talk-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid #17181c;
+  border-bottom: 1px solid #dddcd5;
+  color: #17181c;
+  list-style: none;
+}
+
+.talk-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0 6px;
+  font-size: 0.98rem;
+  line-height: 1.22;
+}
+
+.talk-rows li + li {
+  border-top: 1px solid #dddcd5;
+}
+
+.talk-rows b {
+  display: block;
+  font-weight: 640;
+}
+
+.talk-rows small {
+  font-size: 0.9rem;
+  color: #595b61;
+}
+
+.talk-rows .num {
+  flex: none;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.talk-rows [data-warn] b {
+  color: var(--color-stamp-deep);
+}
+
+.moment-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 12px 0 -10px;
+  font-weight: 620;
+  font-size: 1.02rem;
+  color: var(--color-pen);
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+}
+
+.moment-try:hover {
+  text-decoration: underline;
+}
+
+/* ── the front of the counter, with the sun on it ── */
+
+.stall-front {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 64px);
+  padding: 34px var(--pad) 26px;
+  background: var(--color-cloth-face);
+  color: #fff;
+}
+
+.stall-front::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 13px;
+  background: #eef2fb;
+  box-shadow: 0 5px 0 #741219;
+}
+
+.day-play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 3px 22px 1px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-cloth);
+  font: inherit;
+  font-weight: 640;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-ink);
+}
+
+.day-play:hover {
+  background: #fdeceb;
+}
+
+.day-line {
+  --thumb: 46px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 40px;
+}
+
+.day-line input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--thumb);
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.day-line input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #f9c39a, #ffe3a0 22%, #fff4cf 46%, #ffc870 68%, #c05a72 80%, #26357c 94%);
+}
+
+.day-line input::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #f9c39a, #ffe3a0 22%, #fff4cf 46%, #ffc870 68%, #c05a72 80%, #26357c 94%);
+}
+
+.day-line input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((10px - var(--thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fdd163 0 52%, #f3a81d 54% 100%);
+  box-shadow: 0 4px 12px rgb(60 5 10 / 0.5);
+  transition: background 0.3s;
+}
+
+.day-line input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fdd163 0 52%, #f3a81d 54% 100%);
+  box-shadow: 0 4px 12px rgb(60 5 10 / 0.5);
+}
+
+.stall[data-night] .day-line input::-webkit-slider-thumb {
+  background: radial-gradient(circle at 35% 38%, #d4cfb6 0 12%, transparent 13%), radial-gradient(circle at 66% 62%, #d4cfb6 0 9%, transparent 10%), #f6f3e2;
+}
+
+.stall[data-night] .day-line input::-moz-range-thumb {
+  background: radial-gradient(circle at 35% 38%, #d4cfb6 0 12%, transparent 13%), radial-gradient(circle at 66% 62%, #d4cfb6 0 9%, transparent 10%), #f6f3e2;
+}
+
+.day-line input:focus-visible {
+  outline: 2.5px solid #f3c55c;
+  outline-offset: 4px;
+  border-radius: 26px;
+}
+
+/* The labels line up with the middle of the thumb. */
+.shutter-name {
+  font-family: "Anek Devanagari", var(--font-sans);
+  font-weight: 600;
+  font-size: 148px;
+  fill: #f3c55c;
+}
+
+.day-stops {
+  position: absolute;
+  left: calc(var(--thumb) / 2);
+  right: calc(var(--thumb) / 2);
+  bottom: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-stops li {
+  position: absolute;
+  translate: -50% 0;
+}
+
+.day-stops button {
+  min-height: 40px;
+  padding: 4px 9px 2px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #ffdcd6;
+  font: inherit;
+  font-size: 16.5px;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.day-stops button:hover {
+  color: #fff;
+}
+
+.day-stops [aria-current] {
+  color: #ffd778;
+  font-weight: 680;
+}
+
+.day-play:focus-visible {
+  outline-color: #f3c55c;
+}
+
+@media (min-width: 1100px) {
+  .day {
+    padding-top: calc(var(--band-y) * 0.82);
+  }
+  .day .head {
+    grid-template-columns: auto minmax(0, 27em);
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+  /* The card and the slider line up with the page; the street takes the rest, to the edge of the screen. */
+  .stall {
+    --edge: max(var(--pad), calc((100vw - 1320px) / 2));
+    --scene: min(63vw, calc(100vw - var(--edge) - 487px));
+    grid-template-columns: minmax(0, 1fr) var(--scene);
+  }
+  .stall-view {
+    grid-area: 1 / 2;
+  }
+  /* Scene and slider fit one screen together. */
+  .outside {
+    aspect-ratio: auto;
+    height: min(calc(var(--scene) * 0.72), max(500px, calc(100svh - var(--nav-h) - 134px)));
+  }
+  .stall-wall {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    padding: 24px clamp(22px, 2.4vw, 44px) 24px var(--edge);
+    background: linear-gradient(90deg, #dfe6f7, #d3dcf2);
+    border-right: 13px solid #4059a8;
+  }
+  .stall-wall::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% - var(--scene));
+    height: calc(var(--scene) * 0.05);
+    background: linear-gradient(#33448a 84%, #22316f 84%);
+  }
+  .stall-front {
+    grid-column: 1 / -1;
+    padding-inline: var(--edge);
+  }
+}
+
+@media (max-width: 1099px) {
+  .stall-front {
+    order: 2;
+  }
+  .stall-wall {
+    order: 3;
+    display: grid;
+    justify-items: center;
+    padding: 26px var(--pad) 34px;
+  }
+  .moment-card {
+    max-width: 560px;
+    min-height: 372px;
+  }
+}
+
+@media (max-width: 699px) {
+  .outside {
+    aspect-ratio: 390 / 350;
+  }
+  .said {
+    font-size: 25px;
+  }
+  .stall-front {
+    align-items: start;
+    gap: 14px;
+    padding: 32px 18px 16px;
+  }
+  .day-play {
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+  }
+  .day-play span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .day-stops button {
+    padding-inline: 5px;
+    font-size: 16px;
+  }
+  .day-stops button span {
+    display: none;
+  }
+}
+
+@media (max-width: 379px) {
+  .day-stops button {
+    padding-inline: 2px;
+    font-size: 14.5px;
+  }
+  .day-stops li:nth-child(2) {
+    translate: -64% 0;
+  }
+  .day-stops li:nth-child(3) {
+    translate: -34% 0;
+  }
+}

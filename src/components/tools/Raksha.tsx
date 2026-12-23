@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { PAYMENTS, PAYMENT_PRESETS } from "@/content/tools";
-import { inr, median, raksha } from "@/lib/models";
-import { InkDraw, Tick } from "../Ink";
-import { InkCheck, KhataPage, SampleTag, Segmented, Slider, Stamp, linear, logScale, useChartWidth } from "./kit";
+import { inr, median, raksha, usualFor } from "@/lib/models";
+import { InkCheck, KhataPage, SampleTag, Slider, Stamp, linear, logScale, useChartWidth, Tick } from "./kit";
+import { Segmented } from "../Segmented";
 
 const MIN = 20;
 const MAX = 10000;
@@ -32,7 +32,7 @@ export function Raksha() {
     setPreset(id);
     setPay({ amount: p.amount, newPayer: p.newPayer, hour: p.hour, cashBack: p.cashBack, payer: p.payer });
   };
-  const v = useMemo(() => raksha(pay, PAYMENTS), [pay]);
+  const v = useMemo(() => raksha(pay, usualFor(pay.amount, PAYMENTS)), [pay]);
 
   const aside =
     v.level === "normal" ? (
@@ -47,24 +47,21 @@ export function Raksha() {
         stampKey="check"
         title="Check your bank app first"
         detail="Confirm the money arrived before you hand anything over."
-        tilt={-0.8}
       />
     ) : (
       <Stamp
         stampKey="stop"
         title="Don't hand back cash"
         detail={`${inr(pay.amount)} from ${pay.newPayer ? "a number that never paid before" : pay.payer}${pay.cashBack ? ", now asking for cash" : ""}.`}
-        tilt={-0.7}
       />
     );
 
   return (
     <KhataPage
       name="Raksha"
-      hi="रक्षा"
       promise="Flags a payment that looks wrong, the moment it lands, and says why."
       reads={["upi"]}
-      method="Rules a person can read, scored against this shop's own payments. Isolation Forest joins once there is enough history."
+      method="Rules a person can read, scored against this shop's own payments. The app uses the same ones."
       limit="Galla can't unfreeze an account or give legal advice. It keeps the proof ready: the payment, the sale, the payer's history."
       aside={aside}
     >
@@ -131,7 +128,7 @@ export function Raksha() {
             {v.reasons.map((r) => (
               <li key={r.id} data-hit={r.hit || undefined}>
                 {r.hit ? (
-                  <InkDraw shape="tick" className="tick reason-mark" when width={2.6} duration={0.3} color="var(--color-stamp)" />
+                  <Tick />
                 ) : (
                   <span className="reason-dash" aria-hidden="true" />
                 )}

@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Check, Copy } from "lucide-react";
 import { CATALOGUE, ORDER_HOUSEHOLDS, ORDER_SAMPLES, UDHAAR, type Udhaar } from "@/content/tools";
 import { inr, readOrder, type ParsedOrder } from "@/lib/models";
-import { KhataPage, SampleTag, Segmented, Stamp, linear } from "./kit";
+import { KhataPage, SampleTag, Stamp, linear } from "./kit";
+import { Segmented } from "../Segmented";
 
 export function Orders() {
   const [sample, setSample] = useState(0);
@@ -25,17 +25,15 @@ export function Orders() {
   return (
     <KhataPage
       name="Orders and udhaar"
-      hi="ऑर्डर और उधार"
       promise="Turns chats into packing lists, and keeps udhaar in view with polite reminders drafted."
       reads={["wa", "khata"]}
-      method="In Galla a language model reads the message. Prices, totals and udhaar ages are worked out by code. This page uses a small word list in your browser."
+      method="This page uses a small word list. The app knows far more words, learns the ones your customers use, and asks when it isn't sure. Prices and totals are always worked out by code."
       limit="Reminders are drafted, never sent on their own."
       aside={
         <Stamp
           stampKey="udhaar"
           title={`Remind ${oldest.name}?`}
           detail={`${inr(oldest.amount)} udhaar, ${oldest.days} days old.`}
-          tilt={1.1}
         />
       }
     >
@@ -152,7 +150,6 @@ function PackingList({
       <div className="packing-head">
         <span className="ctl-label">Packing list</span>
         <button type="button" className="link-btn" onClick={copy} disabled={!order.lines.length}>
-          {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
@@ -169,12 +166,12 @@ function PackingList({
               onFocus={() => onActive(l.key)}
               onBlur={() => onActive(null)}
             >
-              <td className="hand pk-qty">{l.qtyLabel}</td>
-              <td className="hand pk-item">
+              <td className="pk-qty">{l.qtyLabel}</td>
+              <td className="pk-item">
                 {l.item.name}
                 {l.note && <span className="pk-note">{l.note}</span>}
               </td>
-              <td className="hand num">{inr(l.amount)}</td>
+              <td className="num">{inr(l.amount)}</td>
             </tr>
           ))}
           {!order.lines.length && (
@@ -188,7 +185,7 @@ function PackingList({
             <th scope="row" colSpan={2}>
               Total
             </th>
-            <td className="hand num">{inr(order.total)}</td>
+            <td className="num">{inr(order.total)}</td>
           </tr>
         </tbody>
       </table>
@@ -247,7 +244,7 @@ function UdhaarBook() {
             <label key={x.id} className="ud" data-on={x.id === id || undefined}>
               <input type="radio" name="udhaar" className="sr-only" checked={x.id === id} onChange={() => setId(x.id)} />
               <span className="ud-name">{x.name}</span>
-              <span className="ud-amt hand">{inr(x.amount)}</span>
+              <span className="ud-amt">{inr(x.amount)}</span>
               <span className="ud-age" aria-hidden="true">
                 <span className="ud-bar" style={{ width: `${sx(Math.min(x.days, 60))}%` }} data-old={x.days > 30 || undefined} />
                 <span className="ud-30" style={{ left: `${sx(30)}%` }} />
@@ -285,7 +282,6 @@ function UdhaarBook() {
               })
             }
           >
-            {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
             {copied ? "Copied" : "Copy text"}
           </button>
         </div>

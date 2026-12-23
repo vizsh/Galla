@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { MinusSign, PlusSign } from "../signs";
 import { STOCK_ITEMS, type StockItem } from "@/content/tools";
 import { planStock, sbaRate } from "@/lib/models";
-import { KhataPage, SampleTag, Segmented, Slider, Stamp, linear, useChartWidth } from "./kit";
+import { KhataPage, SampleTag, Slider, Stamp, linear, useChartWidth } from "./kit";
+import { Segmented } from "../Segmented";
 
 /** The sample shop's day: a Tuesday. */
 const TODAY = 2;
@@ -47,7 +48,6 @@ export function Stock() {
   return (
     <KhataPage
       name="Stock"
-      hi="माल"
       promise="Knows what runs out before the salesman comes, and how much to order."
       reads={["bill", "wa", "voice"]}
       method="Croston with the Syntetos-Boylan correction, built for items bought in lumps and gaps. Days the shelf was empty are left out, because an empty shelf sells nothing."
@@ -61,7 +61,6 @@ export function Stock() {
               ? "Last week it ran out 2 days before the salesman."
               : `Sells about ${rate.toFixed(1)} a day. Lasts to the next visit, with ${SAFETY} days spare.`
           }
-          tilt={0.9}
         />
       }
     >
@@ -101,13 +100,13 @@ export function Stock() {
                 disabled={order <= 0}
                 onClick={() => update({ order: Math.max(0, order - 1) })}
               >
-                <Minus size={16} strokeWidth={2.4} aria-hidden="true" />
+                <MinusSign size={16} />
               </button>
               <output className="stepper-val" aria-live="polite">
                 {order} {plural(order, item.packName)}
               </output>
               <button type="button" className="step-btn" aria-label="One more" onClick={() => update({ order: order + 1 })}>
-                <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+                <PlusSign size={16} />
               </button>
               {setup.order !== null && setup.order !== base.suggested && (
                 <button type="button" className="link-btn" onClick={() => update({ order: null })}>
@@ -129,8 +128,8 @@ export function Stock() {
               {item.history.map((h) => (
                 <tr key={h.visit}>
                   <th scope="row">{h.visit}</th>
-                  <td className="hand">{h.bought}</td>
-                  <td className="hand">{h.lasted}</td>
+                  <td className="val">{h.bought}</td>
+                  <td className="val">{h.lasted}</td>
                 </tr>
               ))}
             </tbody>

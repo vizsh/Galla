@@ -28,3 +28,9 @@ Thumbs.db
 
 # local design-tool cache
 .impeccable/
+
+# the shop server's records: never commit these
+server/data/
+*.db
+*.db-shm
+*.db-wal

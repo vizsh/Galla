@@ -1,210 +1,161 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useInView } from "motion/react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { DAY_SUM, MORNING } from "@/content/copy";
-import { InkDraw } from "../Ink";
-import { ChatItem, Phone } from "../Phone";
-import { useOpening } from "../state";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent } from "motion/react";
+import { MOMENTS } from "@/content/day";
+import { appUrl } from "@/lib/cta";
+import { Outside, type Crowd } from "../art/Counter";
+import { useReduced } from "../state";
 import { Head } from "./Head";
+import { PauseSign, PlaySign } from "../signs";
 
-const STEP_MS = 6000;
+const FROM = 6.5;
+const TO = 22.5;
+const HOLD_MS = 5200;
+const at = (h: number) => `${((h - FROM) / (TO - FROM)) * 100}%`;
+const nearest = (h: number) => MOMENTS.reduce((best, m, i) => (Math.abs(m.h - h) < Math.abs(MOMENTS[best].h - h) ? i : best), 0);
 
+/** A day seen from the seller's side of the counter. The slider moves the sun; the shop moves with it. */
 export function Day() {
-  const [index, setIndex] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const { reduced } = useOpening();
-  const ref = useRef<HTMLElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.45 });
-  const beat = MORNING[index];
-  const playing = auto && !reduced && inView;
+  const still = useReduced();
+  const t = useMotionValue(FROM);
+  const slider = useRef<HTMLInputElement>(null);
+  const stall = useRef<HTMLDivElement>(null);
+  const seen = useInView(stall, { once: true, amount: 0.35 });
+  const [stop, setStop] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const m = MOMENTS[stop];
+
+  // The thumb follows the sun, whoever moved it.
+  useMotionValueEvent(t, "change", (v) => {
+    if (slider.current) slider.current.value = String(v);
+  });
+
+  const go = useCallback(
+    (i: number) => {
+      setStop(i);
+      const far = Math.abs(MOMENTS[i].h - t.get());
+      animate(t, MOMENTS[i].h, still ? { duration: 0 } : { duration: Math.min(1.8, 0.7 + far * 0.16), ease: [0.45, 0, 0.2, 1] });
+    },
+    [t, still],
+  );
+
+  // The shutter goes up when the visitor arrives.
+  useEffect(() => {
+    if (seen) go(0);
+  }, [seen, go]);
 
   useEffect(() => {
     if (!playing) return;
-    const t = window.setTimeout(() => setIndex((i) => (i + 1) % MORNING.length), STEP_MS);
-    return () => window.clearTimeout(t);
-  }, [playing, index]);
+    const id = window.setTimeout(() => (stop < MOMENTS.length - 1 ? go(stop + 1) : setPlaying(false)), HOLD_MS);
+    return () => window.clearTimeout(id);
+  }, [playing, stop, go]);
 
-  // Long screens (the 8:00 briefing) open on their first decision.
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const t = window.setTimeout(
-      () => {
-        const target = body.querySelector<HTMLElement>("[data-first]");
-        body.scrollTo({ top: target ? target.offsetTop - 10 : 0, behavior: reduced ? "auto" : "smooth" });
-      },
-      reduced ? 0 : 900,
-    );
-    return () => window.clearTimeout(t);
-  }, [index, reduced]);
-
-  const go = (i: number) => {
-    setAuto(false);
-    setIndex((i + MORNING.length) % MORNING.length);
+  const pick = (i: number) => {
+    setPlaying(false);
+    go(i);
   };
-
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight") go(index + 1);
-    else if (e.key === "ArrowLeft") go(index - 1);
-    else return;
+  const onKey = (e: KeyboardEvent) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[e.key];
+    const to = e.key === "Home" ? 0 : e.key === "End" ? MOMENTS.length - 1 : step ? Math.min(MOMENTS.length - 1, Math.max(0, stop + step)) : -1;
+    if (to < 0) return;
     e.preventDefault();
-    window.requestAnimationFrame(() => document.getElementById(`beat-${(index + (e.key === "ArrowRight" ? 1 : -1) + MORNING.length) % MORNING.length}`)?.focus());
+    pick(to);
   };
-
-  let firstMarked = false;
 
   return (
-    <section id="morning" ref={ref} className="section sheet-pad" aria-labelledby="morning-title">
-      <Head id="morning-title" title="One day at the shop, five moments" hi="कल से आज तक">
-        <p className="lead">
-          From a bill photographed at 11 in the morning to the reminder sent at 8:02 the next day. Play it, or open any
-          moment.
-        </p>
-      </Head>
+    <section id="day" className="day" aria-labelledby="day-title">
+      <div className="wrap">
+        <Head id="day-title" title="Stand behind the counter for a day">
+          Six moments from a sample shop: what goes round in the owner's head, and what it takes to put it down. Move the
+          sun.
+        </Head>
+      </div>
 
-      <div className="day">
-        <div className="day-track">
-          <div className="day-strip" role="tablist" aria-label="Moments in the day" onKeyDown={onKey}>
-            {MORNING.map((b, i) => {
-              const on = i === index;
-              return (
-                <button
-                  key={b.when + b.day}
-                  id={`beat-${i}`}
-                  role="tab"
-                  type="button"
-                  aria-selected={on}
-                  aria-controls="day-panel"
-                  tabIndex={on ? 0 : -1}
-                  className="day-stop"
-                  data-night-after={i === 2 || undefined}
-                  onClick={() => go(i)}
-                >
-                  <span className="day-when">
-                    <span lang="hi">{b.day === "kal" ? "कल" : "आज"}</span> {b.when}
-                  </span>
-                  <span className="day-dot" aria-hidden="true">
-                    {on && <InkDraw shape="circle" className="day-ring" when width={2.2} duration={0.45} />}
-                  </span>
-                  <span className="day-name">{b.work === "None" ? "No work" : b.work}</span>
-                  {on && playing && (
-                    <motion.span
-                      key={`p${index}`}
-                      className="flow-progress"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: STEP_MS / 1000, ease: "linear" }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <span className="day-night" aria-hidden="true">
-            shop closed
-          </span>
+      <div className="stall" ref={stall} data-night={m.h > 18.5 || undefined}>
+        <div className="stall-view">
+          <Outside t={t} crowd={stop as Crowd} still={still} />
         </div>
 
-        <div className="day-body" id="day-panel" role="tabpanel" aria-labelledby={`beat-${index}`}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={index}
-              className="day-text"
-              initial={reduced ? false : { opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={reduced ? undefined : { opacity: 0, x: -8 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <h3 className="h3">
-                <span className="h3-time">
-                  <span lang="hi">{beat.day === "kal" ? "कल" : "आज"}</span> {beat.when}
-                </span>{" "}
-                {beat.title}
-              </h3>
-              <p className="day-copy">{beat.body}</p>
-              <p className="day-work">
-                Extra work: <span className="hand">{beat.work}</span>
-              </p>
-            </motion.div>
-          </AnimatePresence>
-          <div className="day-ctl">
-            <button type="button" className="step-btn" aria-label="Previous moment" onClick={() => go(index - 1)}>
-              <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => setAuto((a) => !a)}
-              disabled={reduced}
-              aria-label={playing ? "Pause" : "Play"}
-            >
-              {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-              {playing ? "Pause" : "Play"}
-            </button>
-            <button type="button" className="step-btn" aria-label="Next moment" onClick={() => go(index + 1)}>
-              <ChevronRight size={18} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-            <span className="day-count">
-              {index + 1} of {MORNING.length}
-            </span>
-          </div>
-        </div>
-
-        <table className="ledger day-sum">
-          <caption className="day-sum-cap">The day, added up</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="day-sum-when">
-                <span className="sr-only">When</span>
-              </th>
-              <th scope="col">You did</th>
-              <th scope="col">Galla did</th>
-            </tr>
-          </thead>
-          <tbody>
-            {DAY_SUM.map(([you, galla], i) => (
-              <tr key={i} data-on={i === index || undefined} aria-current={i === index ? "step" : undefined}>
-                <td className="day-sum-when">{MORNING[i].when}</td>
-                <td className="hand">{you}</td>
-                <td>{galla}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row" colSpan={2} className="hand">
-                One photo, 30 seconds, one tap
-              </th>
-              <td>Everything else, worked out by Galla</td>
-            </tr>
-          </tfoot>
-        </table>
-
-        <figure className="day-phone">
-          <Phone ref={bodyRef} time={beat.when.replace(/^0/, "")}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              {beat.screen.map((msg, i) => {
-                const first = !firstMarked && msg.kind === "text" && !!msg.decision;
-                if (first) firstMarked = true;
-                return (
-                  <motion.div
-                    key={`${index}-${i}`}
-                    className="chat-slot"
-                    data-first={first || undefined}
-                    initial={reduced ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                    transition={{ duration: 0.36, delay: reduced ? 0 : 0.12 + i * 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <ChatItem msg={msg} />
-                  </motion.div>
-                );
-              })}
+        <div className="stall-wall">
+          <div className="moment-card" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={stop} initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -8, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+                <p className="moment-time">{m.time}</p>
+                <h3 className="moment-title">{m.title}</h3>
+                <p className="moment-mind">{m.mind}</p>
+                <div className="talk" lang="hi-Latn">
+                  {m.talk.map((x) => (
+                    <div key={x.you} className="talk-turn">
+                      <p className="talk-you">
+                        <span className="sr-only">You: </span>
+                        {x.you}
+                      </p>
+                      <p className="talk-galla">
+                        <span className="sr-only">Galla: </span>
+                        {x.galla}
+                      </p>
+                      {x.rows && (
+                        <ul className="talk-rows">
+                          {x.rows.map((r) => (
+                            <li key={r.label} data-warn={r.warn || undefined}>
+                              <span>
+                                <b>{r.label}</b>
+                                {r.sub && <small>{r.sub}</small>}
+                              </span>
+                              {r.value && <span className="num">{r.value}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {!m.talk[0].pasted && (
+                  <a className="moment-try" href={appUrl({ ask: m.talk[m.talk.length - 1].you })}>
+                    Say this in the app
+                  </a>
+                )}
+              </motion.div>
             </AnimatePresence>
-          </Phone>
-          <figcaption className="sample-note">Sample screens. Tap an underlined number to see where it came from.</figcaption>
-        </figure>
+          </div>
+        </div>
+
+        <div className="stall-front">
+          <button type="button" className="day-play" aria-pressed={playing} onClick={() => (playing ? setPlaying(false) : (go(stop === MOMENTS.length - 1 ? 0 : stop), setPlaying(true)))}>
+            {playing ? <PauseSign /> : <PlaySign />}
+            <span>{playing ? "Pause" : "Play the day"}</span>
+          </button>
+          <div className="day-line">
+            <input
+              ref={slider}
+              type="range"
+              min={FROM}
+              max={TO}
+              step={0.01}
+              defaultValue={FROM}
+              aria-label="Time of day"
+              aria-valuetext={`${m.time}, ${m.title}`}
+              onKeyDown={onKey}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setPlaying(false);
+                t.stop();
+                t.set(v);
+                setStop(nearest(v));
+              }}
+              onPointerUp={() => go(nearest(t.get()))}
+            />
+            <ol className="day-stops">
+              {MOMENTS.map((x, i) => (
+                <li key={x.time} style={{ left: at(x.h) }}>
+                  <button type="button" tabIndex={-1} aria-current={i === stop || undefined} onClick={() => pick(i)}>
+                    {x.time.replace(":00", "").split(" ")[0]}
+                    <span> {x.time.split(" ")[1]}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </div>
     </section>
   );

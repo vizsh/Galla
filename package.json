@@ -1,24 +1,38 @@
 {
-  "name": "galla-landing",
+  "name": "galla",
   "private": true,
   "version": "1.0.0",
-  "description": "Landing page for Galla, an AI assistant for kirana shops (Bharat AI Launchpad 2027).",
+  "description": "Galla: the khata you talk to. The app, its landing page and a small server for kirana and other small shops.",
   "type": "module",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "train": "node src/app/brain/train/train.ts",
+    "eval": "node src/app/brain/eval/run.ts --all",
+    "eval:shops": "node src/app/brain/eval/shops.ts",
+    "server": "node --disable-warning=ExperimentalWarning server/main.ts",
+    "test:server": "node --disable-warning=ExperimentalWarning server/test.ts",
+    "check:docs": "node tools/check-docs.mjs",
+    "check": "npm run build && npm run eval && npm run eval:shops && npm run test:server && npm run check:docs"
   },
   "dependencies": {
+    "@fontsource-variable/anek-bangla": "^5.3.1",
+    "@fontsource-variable/anek-devanagari": "^5.3.1",
+    "@fontsource-variable/anek-gujarati": "^5.3.1",
+    "@fontsource-variable/anek-gurmukhi": "^5.3.1",
+    "@fontsource-variable/anek-kannada": "^5.3.1",
     "@fontsource-variable/anek-latin": "^5.3.1",
+    "@fontsource-variable/anek-malayalam": "^5.3.1",
+    "@fontsource-variable/anek-tamil": "^5.3.1",
+    "@fontsource-variable/anek-telugu": "^5.3.1",
     "@fontsource-variable/roboto": "^5.3.1",
     "@fontsource/anek-devanagari": "^5.3.1",
     "@fontsource/kalam": "^5.3.1",
-    "lucide-react": "^1.95.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

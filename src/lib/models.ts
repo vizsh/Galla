@@ -151,6 +151,8 @@ export type PaymentCheck = {
   newPayer: boolean;
   hour: number;
   cashBack: boolean;
+  /** Opening and closing hour, so an early dairy isn't "late at night". */
+  hours?: [number, number];
 };
 
 export type RakshaReason = { id: string; text: string; hit: boolean; weight: number };
@@ -163,14 +165,17 @@ export type RakshaVerdict = {
   reasons: RakshaReason[];
 };
 
-export function raksha(p: PaymentCheck, history: number[]): RakshaVerdict {
-  const usual = median(history);
+/** What is usual for a shop: its middle payment, and the share of payments smaller than this one. */
+export type Usual = { usual: number; percentile: number };
+export const usualFor = (amount: number, history: number[]): Usual => ({ usual: median(history), percentile: history.filter((h) => h < amount).length / history.length });
+
+export function raksha(p: PaymentCheck, { usual, percentile }: Usual): RakshaVerdict {
   const ratio = p.amount / usual;
-  const below = history.filter((h) => h < p.amount).length;
-  const percentile = below / history.length;
-  const amountW = ratio >= 10 ? 2 : ratio >= 4 ? 1 : 0;
-  const rush = p.hour >= 19 && p.hour < 22;
-  const late = p.hour >= 22 || p.hour < 7;
+  // The trick is played by strangers: a big amount from someone who has paid before counts for less.
+  const amountW = ratio >= 10 ? (p.newPayer ? 2 : 1.5) : ratio >= 4 ? (p.newPayer ? 1 : 0.5) : 0;
+  const [open, close] = p.hours ?? [7, 22];
+  const rush = p.hour >= 19 && p.hour < Math.min(22, close);
+  const late = p.hour >= close || p.hour < open;
   const reasons: RakshaReason[] = [
     {
       id: "amount",
