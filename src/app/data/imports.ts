@@ -98,7 +98,7 @@ export function parseUpiSms(text: string, today: string, hour = 12): ReadPayment
     const vpa = VPA.exec(b)?.[1]?.toLowerCase() ?? "";
     const payer = payerIn(b);
     const day = readDate(b) ?? today;
-    const time = readTime(b) ?? `${pad(Math.floor(hour))}:${pad(Math.floor((hour % 1) * 60))}`;
+    const time = readTime(b) ?? `${pad(Math.floor(hour))}:${pad(Math.floor((hour % 1) * 60 + 1e-6))}`;
     out.push({ ts: `${day > today ? today : day}T${time}`, amount, payer: payer || vpa.split("@")[0] || "UPI", vpa, ref: REF.exec(b)?.[1] ?? /\bupi\/(?:[a-z0-9]{2,3}\/)?(\d{9,16})\//i.exec(b)?.[1] });
   }
   return dedupe(out);

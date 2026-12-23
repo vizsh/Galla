@@ -26,6 +26,8 @@ The first version of the working app and the shop server.
 - Goods the shop never listed were dropped without a word when they were told beside something else. They now wait as an open line.
 - A joining code vanished at once on a phone whose clock was slow.
 - A helper's phone is now sent only what is on a short list. Before, a new kind of entry would have been sent by default.
+- A sample shop opened again after midnight showed ₹0 and an empty day. It now shows an evening's work, as on the first visit.
+- Putting back an older copy on the server could cost a newer copy from the same hour. The fuller one now stays.
 
 **The landing page**
 

@@ -79,6 +79,7 @@ function clean(x: unknown): Saved | undefined {
   for (const s of shops) {
     s.entries = s.entries.filter((e) => !checkEntry(e));
     s.clock ??= { offsetDays: 0 };
+    if (s.sample && s.clock.hour === undefined) s.clock = sampleClock(s.clock.offsetDays);
   }
   const prefs = { ...PREFS, ...d.prefs };
   if (!FULL_LANGS.includes(prefs.ui)) prefs.ui = "en";
@@ -337,9 +338,9 @@ export function linkShop(id: string, link: Link) {
 /* ───────── shops ───────── */
 
 /** Before 11 and after 9 a sample shop would look empty, so its clock stands at half past five. */
-const sampleClock = (): ShopSeed["clock"] => {
+const sampleClock = (offsetDays = 0): ShopSeed["clock"] => {
   const h = new Date().getHours();
-  return h >= 11 && h < 21 ? { offsetDays: 0 } : { offsetDays: 0, hour: 17.5 };
+  return h >= 11 && h < 21 ? { offsetDays } : { offsetDays, hour: 17.5 };
 };
 
 export function openSample(type: ShopTypeId, fresh = false) {

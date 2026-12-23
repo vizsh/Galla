@@ -106,7 +106,8 @@ function pickHour(pack: ShopPack, r: () => number, upTo = 24) {
 }
 
 export const hhmm = (h: number) => {
-  const m = Math.min(59, Math.floor((h % 1) * 60));
+  // A little is added because 14 + 10/60 comes back as 9.9999 minutes.
+  const m = Math.min(59, Math.floor((h % 1) * 60 + 1e-6));
   return `${String(Math.floor(h)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 };
 
